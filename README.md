@@ -2,7 +2,7 @@
 
 This repository contains the code and outputs behind the manuscript
 
-> A. Kayabaş, A. M. Çetiner. *Label-Free Checks for Silent Component-Score Failure in Multi-Score Rankers: A Volunteering Case Study.* Submitted to *Expert Systems*, 2026.
+> A. Kayabaş, A. M. Çetiner. *Label-Free Checks for Silent Component-Score Failure in Multi-Score Rankers.* Manuscript under review, 2026.
 
 The study audits a three-score content-based ranker for European Youth Portal volunteering listings
 (one candidate profile, a snapshot of 939 listings from December 2025), diagnoses why its scores did not
@@ -10,7 +10,7 @@ separate listings, corrects the components, and evaluates the matching score on 
 Every value reported in the manuscript is produced by the scripts below from files in this repository,
 except where a step needs the candidate CV or the scraped listing file (see *What is not released*).
 
-The release is frozen by the tag **`expert-systems-2026`**. The configurations of the corrected ranker were
+The release is frozen by the tag **`submission-2026-11`**. The configurations of the corrected ranker were
 fixed earlier and are frozen by `pre-labeling` (v1, v2; commit `82e7912`) and `esco-talentclef`
 (v3 and the TalentCLEF comparison; commit `03ab459`).
 
@@ -34,7 +34,7 @@ Run every command from the repository root.
 |---|---|---|
 | Original run: score distributions, D2 (detector output, context term), D4 (keyword bonus), D6 (score correlations) | `python PAPER/verify_numbers.py outputs/results/IP5_S_recomputed.csv` | printed |
 | D6: mean pairwise cosine 0.9972 of the original MMR step | (log of the original run) | `experiments/out/original_run_log_excerpt.txt` |
-| D1: dominant coordinate 741, re-encoding check, Appendix A | `python -m experiments.anisotropy` | `experiments/out/anisotropy.json` |
+| D1: dominant coordinate 741, re-encoding check, Supporting Information, Section S1 | `python -m experiments.anisotropy` | `experiments/out/anisotropy.json` |
 | Table 4: encoder check on the 100 hand-written pairs | `python -m experiments.run sanity` | `experiments/out/sanity.json` |
 | Table 4: ESCO pairs and encoder check | `python -m experiments.esco_pairs` then `python -m experiments.run sanity_esco` | `experiments/esco_pairs.csv`, `experiments/out/sanity_esco.json` |
 | Table 4: XLM-R without dimension 741 | `python -m experiments.dim741_pair_auc` | `experiments/out/dim741_pair_auc.json` |
@@ -42,9 +42,9 @@ Run every command from the repository root.
 | Corrected scores M, L, E of v1–v3 | `python -m experiments.run score` | `experiments/out/scores.csv` |
 | Tables 3 and 5, Figure 3, Section 7.2 | `python -m experiments.run diagnostics`, `python -m experiments.plot_mmr` | `experiments/out/diagnostics.json`, `experiments/out/rankings.json` |
 | Section 7.2 (other profiles), Section 7.3 (batching of M_old) | `python -m experiments.extra_analyses profiles` | `experiments/out/extra/profiles.json`, `profiles_per_cv.csv`, `talentclef_mold_batching.json` |
-| Table 6 (means), Table A1 | `python -m experiments.talentclef` | `experiments/out/talentclef/results.json`, `per_query.csv` |
+| Table 6 (means), Supporting Information, Table S1 | `python -m experiments.talentclef` | `experiments/out/talentclef/results.json`, `per_query.csv` |
 | Table 6 (exact tests, Holm over 3 and 12 comparisons) | `python -m experiments.extra_stats` | `experiments/out/talentclef/extra_stats.json` |
-| Section 8.3: IDF weights | `python -m experiments.idf_stats` | `experiments/out/idf_stats.json` |
+| Section 8.2: IDF weights | `python -m experiments.idf_stats` | `experiments/out/idf_stats.json` |
 | Sections 1, 3.2, 9: listings still open on 4 Feb and 18 Oct 2026 | `python experiments/snapshot_compare/compare.py` | `experiments/snapshot_compare/compare.json` |
 
 `experiments/README.md` describes the corrected ranker, its three versions and the outputs in more detail.

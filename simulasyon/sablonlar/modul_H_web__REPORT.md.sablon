@@ -1,0 +1,12 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül H — Web katmanı
+
+**Ölçülen.** `web_public/app.py` içindeki `_language_boost`, `_country_boost`, `_demote_previous` uygulama başlatılmadan
+doğrudan çağrıldı; ülke filtresi ve yapılandırılmış son başvuru silmesi aynı kurallarla uygulandı.
+
+**Sayılar.** İngilizce olmayan CV'de dil önceliği, CV dilindeki ilanların ilk-10 payını {{H_icerik_v3}} →
+{{H_icerik_dil}} yapıyor; beceri temelli nDCG@10 değişimi {{H_ndcg_fark_dil}} (bu ölçü dil tercihini içermez). Hedef
+ülke filtresi (EN CV) {{H_ndcg_fark_ulke}}. Dil algılayıcısının yanlış dil oranı: karışık başlıklı EN CV'lerde {{H_karisik_yanlis}}, DE
+CV'lerde {{H_de_yanlis}}.
+
+**Dosyalar.** `kollar_ozet.csv`, `kollar_kisi.csv`, `cv_dil_tespiti.csv`.

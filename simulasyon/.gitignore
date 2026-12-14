@@ -1,0 +1,8 @@
+onbellek/
+dunya/cikti/
+calismalar/*/*_ara.pkl
+# The root .gitignore excludes *.csv and *.pkl. The result tables read by dogrula.py must be in git:
+!modul_*/*.csv
+!ozet/*.csv
+!sekiller/*.csv
+# Large intermediate tables in the run folders (metrik_kisi.csv ~46 MB, ekilen.csv ~13 MB) can be regenerated; excluded.

@@ -61,6 +61,15 @@ class ProjectPipeline:
         for dir_path in dirs:
             (project_root / dir_path).mkdir(parents=True, exist_ok=True)
     
+    def _kalkanlari_sil(self, df, all_links):
+        """Portalda artık yayında olmayan ilanları çıkarır. API boş dönerse (hata) hiçbir şeye dokunmaz."""
+        if df is None or len(df) == 0 or not all_links or 'link' not in df.columns:
+            return df
+        kalan = df[df['link'].isin(set(all_links))]
+        if len(kalan) < len(df):
+            self.logger.info(f"🗑️  {len(df) - len(kalan)} listings are no longer on the portal, removed from the cache")
+        return kalan.reset_index(drop=True)
+
     def run_ip1_data_collection(self, preloaded_projects=None):
         """
         IP1: Data collection stage (cache-aware)
@@ -152,21 +161,14 @@ class ProjectPipeline:
                 cached_api_data = self.config.get('_cached_api_data')
                 all_links = scraper.get_project_links(cached_api_data=cached_api_data)
                 new_links = [link for link in all_links if link not in existing_links]
-                
+                df_final_projects = self._kalkanlari_sil(df_final_projects, all_links)
+
                 if new_links:
                     self.logger.info(f"🆕 Found {len(new_links)} new projects, fetching details...")
                     
-                    # Fetch details of the new projects (use the parallel version)
-                    try:
-                        from src.data_collection.project_detail_scraper_parallel import ProjectDetailScraperParallel
-                        max_workers = self.config.get('performance', {}).get('num_workers', 5)
-                        detail_scraper = ProjectDetailScraperParallel(self.config, self.logger, max_workers=max_workers)
-                        self.logger.info(f"   Parallel scraping active: {max_workers} threads")
-                    except ImportError:
-                        # Fallback: Normal scraper
-                        self.logger.info("   Parallel scraper not found, using the regular scraper")
-                        detail_scraper = ProjectDetailScraper(self.config, self.logger)
-                    df_new_projects = detail_scraper.scrape_all_projects(new_links)
+                    # Fetch details of the new projects: in bulk from the search API, HTML scraping only as fallback
+                    from src.data_collection.project_detail_api import fetch_details
+                    df_new_projects = fetch_details(self.config, self.logger, new_links)
                     
                     if len(df_new_projects) > 0:
                         # Extract skills for the new projects
@@ -224,6 +226,7 @@ class ProjectPipeline:
                         'total_projects': len(df_final_projects),
                         'last_update': datetime.now().isoformat()
                     }
+                    metadata_file.parent.mkdir(parents=True, exist_ok=True)
                     with open(metadata_file, 'w', encoding='utf-8') as f:
                         json.dump(metadata, f, indent=2, ensure_ascii=False)
                     self.logger.info(f"📅 Metadata updated: last addition {last_added_date.strftime('%Y-%m-%d %H:%M:%S')}, latest publication date {last_published_date.strftime('%Y-%m-%d') if last_published_date is not None and pd.notna(last_published_date) else 'N/A'} ({len(new_links) if new_links else 0} new projects)")
@@ -467,6 +470,8 @@ class ProjectPipeline:
         
         self.logger.info(f"   Found {len(all_links)} project links in total")
         self.logger.info(f"   Existing: {len(existing_links)}, New: {len(new_links)}")
+        if locals().get('df_existing_projects') is not None:
+            df_existing_projects = self._kalkanlari_sil(df_existing_projects, all_links)
         
         # Save the links
         output_file = self.config['data_sources']['youth_portal']['output_file']
@@ -479,17 +484,9 @@ class ProjectPipeline:
         # 2. Fetch the project details (only the new ones) - parallel version
         if new_links:
             self.logger.info(f"Step 2: Fetching details of {len(new_links)} new projects in parallel...")
-            # Use parallel scraping (faster)
-            try:
-                from src.data_collection.project_detail_scraper_parallel import ProjectDetailScraperParallel
-                max_workers = self.config.get('performance', {}).get('num_workers', 5)
-                detail_scraper = ProjectDetailScraperParallel(self.config, self.logger, max_workers=max_workers)
-                self.logger.info(f"   Parallel scraping active: {max_workers} threads")
-            except ImportError:
-                # Fallback: Normal scraper
-                self.logger.info("   Parallel scraper not found, using the regular scraper")
-                detail_scraper = ProjectDetailScraper(self.config, self.logger)
-            df_new_projects = detail_scraper.scrape_all_projects(new_links)
+            # In bulk from the search API (one request per 1000 listings); HTML scraping only as fallback
+            from src.data_collection.project_detail_api import fetch_details
+            df_new_projects = fetch_details(self.config, self.logger, new_links)
             
             # Merge the old and new projects
             if df_existing_projects is not None and len(df_existing_projects) > 0:
@@ -580,6 +577,7 @@ class ProjectPipeline:
                                 'total_projects': len(df_projects),
                                 'last_update': datetime.now().isoformat()
                             }
+                            metadata_file.parent.mkdir(parents=True, exist_ok=True)
                             with open(metadata_file, 'w', encoding='utf-8') as f:
                                 json.dump(metadata, f, indent=2, ensure_ascii=False)
                             self.logger.info(f"📅 Metadata updated: latest project publication date {latest_published_date.strftime('%Y-%m-%d')} ({new_projects_count} new projects)")
@@ -597,6 +595,7 @@ class ProjectPipeline:
                                         'total_projects': len(df_projects),
                                         'last_update': datetime.now().isoformat()
                                     }
+                                    metadata_file.parent.mkdir(parents=True, exist_ok=True)
                                     with open(metadata_file, 'w', encoding='utf-8') as f:
                                         json.dump(metadata, f, indent=2, ensure_ascii=False)
                                     self.logger.info(f"📅 Metadata updated: latest scraping {latest_date.strftime('%Y-%m-%d %H:%M:%S')} ({new_projects_count} new projects)")
@@ -609,6 +608,7 @@ class ProjectPipeline:
                                     'total_projects': len(df_projects),
                                     'last_update': now.isoformat()
                                 }
+                                metadata_file.parent.mkdir(parents=True, exist_ok=True)
                                 with open(metadata_file, 'w', encoding='utf-8') as f:
                                     json.dump(metadata, f, indent=2, ensure_ascii=False)
                                 self.logger.info(f"📅 Metadata created: {now.strftime('%Y-%m-%d %H:%M:%S')}")
@@ -621,6 +621,7 @@ class ProjectPipeline:
                                 'total_projects': len(df_projects),
                                 'last_update': now.isoformat()
                             }
+                            metadata_file.parent.mkdir(parents=True, exist_ok=True)
                             with open(metadata_file, 'w', encoding='utf-8') as f:
                                 json.dump(metadata, f, indent=2, ensure_ascii=False)
                             self.logger.info(f"📅 Metadata created: {now.strftime('%Y-%m-%d %H:%M:%S')}")
@@ -637,6 +638,7 @@ class ProjectPipeline:
                                 'total_projects': len(df_projects),
                                 'last_update': datetime.now().isoformat()
                             }
+                            metadata_file.parent.mkdir(parents=True, exist_ok=True)
                             with open(metadata_file, 'w', encoding='utf-8') as f:
                                 json.dump(metadata, f, indent=2, ensure_ascii=False)
                             self.logger.info(f"📅 Metadata updated: latest scraping {latest_date.strftime('%Y-%m-%d %H:%M:%S')} ({new_projects_count} new projects)")
@@ -649,6 +651,7 @@ class ProjectPipeline:
                         'total_projects': len(df_projects),
                         'last_update': now.isoformat()
                     }
+                    metadata_file.parent.mkdir(parents=True, exist_ok=True)
                     with open(metadata_file, 'w', encoding='utf-8') as f:
                         json.dump(metadata, f, indent=2, ensure_ascii=False)
                     self.logger.info(f"📅 Metadata created: {now.strftime('%Y-%m-%d %H:%M:%S')}")
@@ -673,6 +676,7 @@ class ProjectPipeline:
                             'last_update': datetime.now().isoformat(),
                             'note': 'Date derived from the existing projects'
                         }
+                        metadata_file.parent.mkdir(parents=True, exist_ok=True)
                         with open(metadata_file, 'w', encoding='utf-8') as f:
                             json.dump(metadata, f, indent=2, ensure_ascii=False)
                         self.logger.info(f"📅 Metadata created (from existing projects): latest publication date {latest_date.strftime('%Y-%m-%d')}")
@@ -784,9 +788,12 @@ class ProjectPipeline:
                     df_projects = pd.concat([df_existing_projects_only, df_new_projects_only], ignore_index=True)
                     self.logger.info(f"   ✅ Skills merged: {len(df_existing_projects_only)} old (skills from cache) + {len(df_new_projects_only)} new")
                 else:
-                    # The existing projects have no skills; extract skills for all projects
-                    self.logger.info(f"   Extracting skills for all {len(df_projects)} projects (first run)...")
-                    df_projects = skill_extractor.extract_skills_from_dataframe(df_projects)
+                    # The existing projects have no skills yet: extract only for them (the new ones are done above),
+                    # instead of extracting all projects a second time
+                    if len(df_existing_projects_only) > 0:
+                        self.logger.info(f"   Extracting skills for {len(df_existing_projects_only)} existing projects without skills...")
+                        df_existing_projects_only = skill_extractor.extract_skills_from_dataframe(df_existing_projects_only)
+                    df_projects = pd.concat([df_existing_projects_only, df_new_projects_only], ignore_index=True)
         else:
             # No new projects
             if skip_skill_extraction:
@@ -906,6 +913,7 @@ class ProjectPipeline:
                 'total_projects': len(df_projects),
                 'last_update': datetime.now().isoformat()
             }
+            metadata_file.parent.mkdir(parents=True, exist_ok=True)
             with open(metadata_file, 'w', encoding='utf-8') as f:
                 json.dump(metadata, f, indent=2, ensure_ascii=False)
             self.logger.info(f"📅 Metadata updated: last addition {last_added_date.strftime('%Y-%m-%d %H:%M:%S')}, latest publication date {last_published_date.strftime('%Y-%m-%d') if last_published_date is not None else 'N/A'} ({len(new_links) if 'new_links' in locals() and new_links else 0} new projects)")

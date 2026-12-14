@@ -1,0 +1,23 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül A — Ayrıştırıcı
+
+**Ölçülen.** Sentetik Europass HTML'i (varsayılan DOM: h2/h4/p/ul-li) üretim ayrıştırıcısına sahte sürücüyle verildi;
+bölüm başına ulaşan öğe ve karakter oranı, kişinin becerilerinden metne ulaşan pay, başlık dili alarmı ve tam metin ile
+ayrıştırılmış metin arasındaki nDCG@10 farkı (aynı kişi, `_tam` koşuları).
+
+**Hipotezler.** H-A1 (okunmayan bölümler hiç geçmez): *destekleniyor* — gönüllülük {{A_volun_ulasan}}, projeler
+{{A_proj_ulasan}}; diğer okunmayan bölümlerde sıfır. H-A2 (TR başlıkta %100 hata, EN'de
+yanlış alarm yok): *destekleniyor* — tam TR {{A_trtam_hata}}, karışık başlık {{A_karisik_hata}}.
+
+**Sayılar.** Metne ulaşan beceri oranı {{A_tum_beceri_ulasan}}; yalnız anlatılan becerilerde {{A_ortuk_ulasan}},
+gönüllülükte anlatılanlarda {{A_ortuk_volun_ulasan}}. Kaybın bedeli (EN CV, tam − ayrıştırılmış): A {{A_bedel_en_A}}
+[{{A_bedel_en_A_alt}}, {{A_bedel_en_A_ust}}], B {{A_bedel_en_B}} [{{A_bedel_en_B_alt}}, {{A_bedel_en_B_ust}}] →
+*şablona bağlı*.
+
+**Dosyalar.** `bolum_geri_kazanim.csv`, `beceri_kaybi.csv`, `baslik_alarmi.csv`, `kayip_bedeli*.csv`.
+**Sahte sürücü ile gerçek Chrome.** CV diline göre tabakalı {{A_sel_n}} sayfa (tam Türkçe başlıklı {{A_sel_trtam}}
+sayfa dahil) gerçek Chrome'la (headless, file://, üretimdeki `EuropassCVParser._setup_driver`) da okundu: metin
+{{A_sel_metin}}/{{A_sel_n}}, beceri listesi {{A_sel_beceri}}/{{A_sel_n}}, hata durumu {{A_sel_hata}}/{{A_sel_n}} sayfada aynı
+(`selenium_karsilastirma.csv`, `deneyler/selenium_karsilastir.py`).
+
+**Sınır.** Gerçek Europass DOM'u elimizde yok; bölüm kaybı sonucu varsayılan DOM'a bağlı (BULGULAR madde 3).

@@ -703,7 +703,9 @@ class FinalRankingCalculator:
                 relevance = row.get('Fair_Score', 0.0) / 100.0  # Normalize from 0-100 to 0-1
                 
                 # Diversity: maximum similarity to the selected projects (low similarity = high diversity)
-                diversity = 1.0  # Default: maximum diversity
+                # A listing without a usable vector (e.g. no skills extracted) gets NO diversity bonus:
+                # with the old default 1.0, such listings (M = 0) beat every real candidate and filled the top 10.
+                diversity = 0.0
                 
                 if selected_vectors and vector_column in row and row[vector_column] is not None:
                     try:
@@ -717,8 +719,7 @@ class FinalRankingCalculator:
                             if len(current_vec) > 768:
                                 current_vec = current_vec[:768]
                         elif current_vec.ndim == 0:
-                            diversity = 1.0  # Scalar - maximum diversity
-                            continue
+                            diversity = 0.0  # Scalar - no usable vector, no diversity bonus
                         
                         if current_vec.ndim == 1 and len(current_vec) == 768:
                             norm = np.linalg.norm(current_vec)
@@ -735,7 +736,7 @@ class FinalRankingCalculator:
                                 diversity = 1.0 - max_similarity
                     except Exception as e:
                         self.logger.debug(f"MMR: vector computation error (pos={pos}): {e}")
-                        diversity = 1.0  # On error, assume maximum diversity
+                        diversity = 0.0  # On error, no diversity bonus
                 
                 # MMR Score: lambda * relevance + (1 - lambda) * diversity
                 mmr_score = lambda_param * relevance + (1 - lambda_param) * diversity

@@ -1,0 +1,13 @@
+id,ilk10_ayni_sira,ilk10_jaccard,tum_sira_ayni,kendall_tau_ilk100,maks_fark_F_v3_noL,maks_fark_M_v3,maks_fark_E_v3
+A_t1_natr_en_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_natr_tr_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_edu_en_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_edu_tr_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_health_en_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_health_tr_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_sprt_en_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_sprt_tr_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_socl_en_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_socl_tr_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_none_en_g00_0,True,1.0,True,1.0,0.0,0.0,0.0
+A_t1_none_tr_g00_0,True,1.0,True,1.0,0.0,0.0,0.0

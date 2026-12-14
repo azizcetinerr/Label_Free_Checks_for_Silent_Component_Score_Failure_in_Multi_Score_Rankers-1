@@ -1,0 +1,51 @@
+{
+  "tohum": 1,
+  "tur": "ekilmis",
+  "yari": "A",
+  "n_ilan": 1500,
+  "n_kisi": 300,
+  "cv_dil": {
+    "tr_tam": 32,
+    "es": 15,
+    "en": 146,
+    "de": 25,
+    "tr_icerik": 71,
+    "karisik_baslik": 11
+  },
+  "ilan_dili": {
+    "en": 1500
+  },
+  "ilan_konu": {
+    "socl": 195,
+    "sprt": 110,
+    "job": 99,
+    "cult": 178,
+    "health": 162,
+    "migr": 89,
+    "citzn": 143,
+    "natr": 174,
+    "edu": 236,
+    "discr": 114
+  },
+  "rel_dagilimi": {
+    "0": 559,
+    "1": 48,
+    "2": 303,
+    "3": 590
+  },
+  "rel_beceri_dagilimi": {
+    "0": 445,
+    "1": 102,
+    "2": 328,
+    "3": 625
+  },
+  "ihlal_orani": 0.226,
+  "ihlal_turleri": {
+    "dil": 162,
+    "son_basvuru": 93,
+    "yas": 65,
+    "tarih": 63,
+    "ehliyet": 39,
+    "ikamet": 50
+  }
+}

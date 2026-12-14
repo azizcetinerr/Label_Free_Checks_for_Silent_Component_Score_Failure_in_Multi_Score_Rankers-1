@@ -1,0 +1,15 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül I — İlan sahibinin istekleri
+
+**Hipotez.** H-I1 (sistem kör: ihlal@10 ≈ taban oran): *destekleniyor* — {{I_ihlal_A}} ve {{I_taban_A}} (A yarısı);
+31+ yaş {{I_ihlal_yas}}, ESC dışı ikamet {{I_ihlal_esc}}, İngilizce < B1 {{I_ihlal_b1}}.
+
+**Filtre kolları** (üretim kodu değişmeden): gerçekçi filtre ihlal@10'u {{I_filtre_ihlal}} düzeyine indiriyor; nDCG@10
+(`rel`) {{I_v3_ndcg}} → {{I_filtre_ndcg}} (üst sınır {{I_ust_ndcg}}).
+
+**Gerçek anlık görüntü** ({{I_gercek_n}} ilan, kural tabanlı çıkarıcı): yaş {{I_gercek_yas}}, dil düzeyi
+{{I_gercek_dil}}, ehliyet {{I_gercek_ehliyet}}, yapılandırılmış son başvuru {{I_gercek_sb}}. Çıkarıcının gerçek
+doğruluğu için `dogrulama_50.csv` elle doldurulmalı (Aziz).
+
+**Dosyalar.** `ihlal_*.csv`, `filtre_kollari.csv`, `gercek_istek_sikligi.csv`, `cikarici_sentetik_dogruluk.csv`
+(sentetik doğruluk iyimser: kurallar o kalıplar için yazıldı), `istek_cikarici.py`.

@@ -150,6 +150,16 @@ def upload(args):
     api.add_space_secret(space_id, "ADMIN_KEY", admin)
     api.add_space_secret(space_id, "FLASK_SECRET_KEY", secrets.token_hex(32))
     api.add_space_variable(space_id, "DATA_REPO", data_id)
+    api.add_space_variable(space_id, "REQUIRE_BACKUP", "1")      # alert if the backup target is missing
+    try:   # git commit of the uploaded code, written to every event (app_commit)
+        import subprocess
+        rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True,
+                             text=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=PROJECT_ROOT,
+                               capture_output=True, text=True).stdout.strip()
+        api.add_space_variable(space_id, "APP_COMMIT", (rev + ("-dirty" if dirty else "")) or "unknown")
+    except Exception as e:
+        print(f"   (APP_COMMIT not set: {e})")
 
     print("⬆️  Uploading files (may take a few minutes the first time)...")
     api.upload_folder(folder_path=str(TARGET), repo_id=space_id, repo_type="space",
@@ -161,12 +171,15 @@ def upload(args):
     info_file.write_text(
         f"SITE={site}\nSPACE=https://huggingface.co/spaces/{space_id}\nDATA_REPO={data_id}\n"
         f"ADMIN_KEY={admin}\n"
-        f"STATS={site}/admin/stats?key={admin}\n")
+        f"STATS=curl -u admin:$ADMIN_KEY {site}/admin/stats\n"
+        f"HEALTH={site}/health   (uptime monitor; detail: curl -u admin:$ADMIN_KEY {site}/admin/health)\n")
     print("\n🎉 Uploaded! The Docker image is being built on the Space page (first build ~15-25 min).")
     print(f"   Site:            {site}")
     print(f"   Space settings:  https://huggingface.co/spaces/{space_id}")
     print(f"   Your own tests:  {site}/?test=1   (excluded from the stats)")
-    print(f"   Stats:           {site}/admin/stats?key={admin}")
+    print(f"   Stats:           {site}/admin/stats  (browser asks for a password: the ADMIN_KEY)")
+    print(f"   Health:          {site}/health  (add it to an uptime monitor; also set an alert channel,")
+    print(f"                    e.g. TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID secrets, see web_public/README.md)")
     print(f"   This information was saved to: {info_file}  (outputs/ is not tracked by git)")
 
 

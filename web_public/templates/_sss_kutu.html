@@ -1,0 +1,58 @@
+{# SSS soru kutusu — sonuç sayfasından önceki sayfalarda. Cevaplar seçili dilde gelir.
+   Bot cevabındaki [metin](https://...) kalıpları güvenli <a> olarak yazılır; geri kalan her şey düz metin. #}
+<details id="sss-kutu" style="max-width:640px;margin:1.5rem auto;border:1px solid #ddd;border-radius:8px;padding:.75rem 1rem">
+  <summary style="cursor:pointer;font-weight:600">{{ t('faq_summary') }}</summary>
+  <div id="sss-akis" style="margin:.75rem 0;display:flex;flex-direction:column;gap:.5rem"></div>
+  <form id="sss-form" style="display:flex;gap:.5rem">
+    <input id="sss-soru" maxlength="500" autocomplete="off" style="flex:1;padding:.5rem" placeholder="{{ t('faq_placeholder') }}">
+    <button type="submit" style="padding:.5rem 1rem">{{ t('faq_ask') }}</button>
+  </form>
+  <small style="color:#777">{{ t('faq_note') }} · <a href="/sss">{{ t('faq_all') }}</a></small>
+</details>
+<script>
+(() => {
+  const form = document.getElementById("sss-form");
+  const kutu = document.getElementById("sss-soru");
+  const akis = document.getElementById("sss-akis");
+  const linkli = (el, metin) => {
+    const re = /\[([^\]]+)\]\((https:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\)/g;
+    let i = 0, m;
+    while ((m = re.exec(metin))) {
+      el.append(metin.slice(i, m.index));
+      const a = document.createElement("a");
+      a.href = m[2]; a.textContent = m[1]; a.target = "_blank"; a.rel = "noopener noreferrer";
+      el.append(a);
+      i = re.lastIndex;
+    }
+    el.append(metin.slice(i));
+  };
+  const balon = (metin, kim) => {
+    const d = document.createElement("div");
+    if (kim === "bot") linkli(d, metin); else d.textContent = metin;   // kullanıcının yazdığı asla link olmaz
+    d.style.cssText = "padding:.5rem .75rem;border-radius:8px;max-width:85%;white-space:pre-line;" +
+      (kim === "ben" ? "align-self:flex-end;background:#e8f0fe" : "align-self:flex-start;background:#f3f3f3");
+    akis.appendChild(d);
+    return d;
+  };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const soru = kutu.value.trim();
+    if (!soru) return;
+    balon(soru, "ben");
+    kutu.value = "";
+    try {
+      const r = await fetch("/api/sss", {method: "POST", headers: {"Content-Type": "application/json"},
+                                         body: JSON.stringify({soru, dil: document.documentElement.lang})});
+      const j = await r.json();
+      const b = balon(j.cevap || "…", "bot");
+      if (j.sss_sayfasi) {
+        const a = document.createElement("a");
+        a.href = "/sss"; a.textContent = L("faq_link_text");
+        b.appendChild(a);
+      }
+    } catch (_) {
+      balon(L("faq_error"), "bot");
+    }
+  });
+})();
+</script>

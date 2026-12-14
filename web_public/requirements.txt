@@ -20,6 +20,7 @@ skillNer>=1.0.3
 torch>=2.4
 transformers>=4.40,<5
 sentencepiece          # xlm-roberta tokenizer
+sentence-transformers>=2.7   # v3 ranker: multilingual MPNet
 protobuf
 
 # Utilities

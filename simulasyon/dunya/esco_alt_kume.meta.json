@@ -1,0 +1,14 @@
+{
+  "kaynak": "https://ec.europa.eu/esco/api",
+  "indirme_tarihi": "2026-12-12T09:34:12",
+  "not": "ESCO API'nin o günkü varsayılan sürümü (API sürüm bilgisi döndürmüyor); dosya sabitlendi.",
+  "kavram_sayisi": 87,
+  "diller": [
+    "en",
+    "es",
+    "de",
+    "fr",
+    "it",
+    "pt"
+  ]
+}

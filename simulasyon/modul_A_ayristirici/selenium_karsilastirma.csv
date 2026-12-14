@@ -1,0 +1,21 @@
+kisi,cv_dil,metin_ayni,beceri_ayni,hata_ayni,hata_sahte,hata_chrome,satir_sahte,satir_chrome,ilk_farkli_satir,sure_sn
+Persona 0059,en,True,True,True,,,8,8,,4.3
+Persona 0176,en,True,True,True,,,20,20,,1.3
+Persona 0265,en,True,True,True,,,10,10,,1.3
+Persona 0270,en,True,True,True,,,10,10,,1.2
+Persona 0350,en,True,True,True,,,8,8,,1.3
+Persona 0104,karisik_baslik,True,True,True,,,9,9,,1.3
+Persona 0158,karisik_baslik,True,True,True,,,2,2,,3.4
+Persona 0396,karisik_baslik,True,True,True,,,0,0,,3.4
+Persona 0393,karisik_baslik,True,True,True,,,12,12,,3.4
+Persona 0225,tr_icerik,True,True,True,,,13,13,,1.3
+Persona 0432,tr_icerik,True,True,True,,,10,10,,1.4
+Persona 0308,tr_icerik,True,True,True,,,14,14,,1.4
+Persona 0360,tr_tam,True,True,True,EuropassHeadingLanguageError,EuropassHeadingLanguageError,0,0,,3.5
+Persona 0494,tr_tam,True,True,True,EuropassHeadingLanguageError,EuropassHeadingLanguageError,0,0,,4.5
+Persona 0434,tr_tam,True,True,True,EuropassHeadingLanguageError,EuropassHeadingLanguageError,0,0,,3.5
+Persona 0386,de,True,True,True,,,13,13,,1.3
+Persona 0460,de,True,True,True,,,12,12,,1.5
+Persona 0345,de,True,True,True,,,10,10,,1.4
+Persona 0301,es,True,True,True,,,12,12,,1.3
+Persona 0001,es,True,True,True,,,13,13,,1.3

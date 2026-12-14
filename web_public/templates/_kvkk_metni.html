@@ -1,0 +1,163 @@
+{# KVKK Aydınlatma Metni — /kvkk sayfasında ve giriş sayfasındaki açılır pencerede kullanılır.
+   Etik kurul onayından sonra burada değişiklik yapılırsa onay formundaki metinle aynı tutulmalı.
+   ONAYLANMASI GEREKENLER: veri sorumlusu bilgisi, saklama süresi, standart sözleşmenin imzalanıp
+   KVKK'ya bildirilmiş olması (yayına almadan önce).
+   Bu metin her değiştiğinde app.py'deki CONSENT_VERSION da değiştirilmeli (her analize yazılır). #}
+{% set EPOSTA = 'cetiner.aziz1@gmail.com' %}
+{% set ADRES = 'Kırşehir Ahi Evran Üniversitesi, Bağbaşı Yerleşkesi, Bağbaşı Mah. Sahir Kurutluoğlu Cad. No: 100, 40100 Merkez / Kırşehir, Türkiye' %}
+<div class="kvkk-metni">
+{% if dil == 'tr' %}
+<p>Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("Kanun") 10. maddesi ve Aydınlatma
+Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ kapsamında, FAIR-PASS web
+uygulamasını kullanan katılımcıları bilgilendirmek amacıyla hazırlanmıştır.</p>
+
+<h3>1. Veri sorumlusu</h3>
+<p>Kırşehir Ahi Evran Üniversitesi bünyesinde yürütülen bu araştırmanın veri sorumlusu araştırma ekibidir:
+Dr. Öğr. Üyesi Ayla Kayabaş (araştırma yürütücüsü) ve Aziz Muammer Çetiner (araştırmacı).<br>
+Adres: {{ ADRES }}<br>E-posta: <a href="mailto:{{ EPOSTA }}">{{ EPOSTA }}</a></p>
+
+<h3>2. İşlenen kişisel veriler</h3>
+<ul>
+<li><b>CV metni:</b> Europass profilinizin metni. Saklanmadan önce kişi adları, e-posta adresleri, telefon
+numaraları ve linkler otomatik olarak silinir (takma adlandırma). Kurum adları, tarihler, beceriler ve
+deneyim açıklamaları kalır; bu nedenle maskelenmiş metin de kişisel veri sayılır.</li>
+<li><b>İsteğe bağlı demografik bilgiler:</b> yaş aralığı ve cinsiyet; analiz sürerken isteğe bağlı olarak
+sorulan vatandaşlık ve yasal olarak yaşadığınız ülke, İngilizce seviyesi (kendi değerlendirmeniz), öğrenim durumu,
+gönüllülük deneyimi, Avrupa Dayanışma Programı portalına kayıt durumu ve siteyi nereden duyduğunuz (her birini
+yanıtlamamayı seçebilirsiniz). Bu cevaplardan yalnızca Avrupa Dayanışma Programı başvuru koşullarına uyup
+uymadığınız hesaplanır; sıralamaya etkisi yoktur.</li>
+<li><b>Kullanım verileri:</b> rastgele bir tarayıcı kimliği, rastgele bir katılımcı kodu, dil tercihi,
+sırada bekleme ve analiz süresi ile analizin sonucu, size gösterilen ilan listesi ve skorları, verdiğiniz 👍/👎
+oyları, sonuç sayfasındaki etkileşimleriniz (sayfayı açma/kapatma zamanı, sekmenin görünür olduğu süre, hangi
+ilanların ekranda göründüğü, hangi ilan linklerini açtığınız, sayfayı ne kadar aşağı kaydırdığınız), anket
+cevaplarınız ve yorumunuz, yardım kutusuna sorduğunuz soruların hangi cevapla eşleştiği (soru metni kaydedilmez)
+ve siteye geldiğiniz sitenin yalnızca alan adı.</li>
+</ul>
+<p><b>Kaydedilmeyenler:</b> klavyeden yazdıklarınız (tuş vuruşları), adınız, e-postanız, telefon numaranız,
+Europass linkiniz ve IP adresiniz uygulama tarafından kaydedilmez. Europass linkiniz yalnızca analiz sırasında profilinizi okumak için kullanılır.
+(Barındırma sağlayıcısının sunucuları, hizmetin güvenliği için IP adresini kısa süreli teknik kayıtlarda
+tutabilir; bu kayıtlar araştırma verisine eklenmez. Uygulama da aşırı istek gönderilmesini önlemek için IP
+adresini yalnızca bellekte, en fazla 10 dakika tutar; diske ya da araştırma verisine yazmaz.)</p>
+<p>Lütfen Europass profilinize sağlık, din, dernek üyeliği gibi <b>özel nitelikli kişisel veri</b> yazmayınız.
+Yazılmışsa bu bilgiler maskelenmiş CV metninde yer alabilir.</p>
+
+<h3>3. İşleme amaçları</h3>
+<ul>
+<li>CV'nize uygun gönüllülük ilanlarının sıralanması (hizmetin sunulması);</li>
+<li>sıralama sisteminin doğruluğunun, kullanıcı memnuniyetinin ve arama süresinin bilimsel olarak
+değerlendirilmesi ve sonuçların akademik yayınlarda raporlanması;</li>
+<li>tekrar geldiğinizde önceki ziyaretinizle bağlantı kurulması (katılımcı kodu ve maskelenmiş CV metni ile);</li>
+<li>kimliksizleştirilmiş bir açık araştırma veri setinin hazırlanması.</li>
+</ul>
+
+<h3>4. Toplama yöntemi ve hukuki sebep</h3>
+<p>Veriler, bu web uygulamasındaki form, çerezler ve kullanım sırasında oluşan kayıtlar aracılığıyla elektronik
+ortamda, otomatik yollarla toplanır. Hukuki sebep, Kanun'un 5. maddesinin 1. fıkrası uyarınca <b>açık
+rızanızdır</b>; açık rızanızı giriş sayfasındaki onay kutusunu işaretleyerek verirsiniz. Çerezler yalnızca
+uygulamanın çalışması için kullanılır; reklam veya siteler arası izleme çerezi kullanılmaz.</p>
+
+<h3>5. Aktarım ve saklama yeri</h3>
+<p>Veriler, uygulamanın çalıştığı sunucuda ve Hugging Face, Inc. (ABD) tarafından sağlanan, erişimi araştırma
+ekibiyle sınırlı (özel) bir veri deposunda saklanır. Bu hizmet sağlayıcılar verileri yalnızca araştırma ekibi
+adına, veri işleyen sıfatıyla barındırır. Bu nedenle verileriniz <b>yurt dışına aktarılır</b>. Aktarım,
+Kanun'un 9. maddesi ve Kişisel Verilerin Yurt Dışına Aktarılmasına İlişkin Usul ve Esaslar Hakkında Yönetmelik
+uyarınca standart sözleşme ile yapılır; standart sözleşme imzalanmasından itibaren beş iş günü içinde Kişisel
+Verileri Koruma Kurumu'na bildirilir.</p>
+<p>Maskelenmiş CV metinleri hiçbir şekilde kamuyla paylaşılmaz. Diğer veriler yalnızca kimliksizleştirilmiş
+biçimde (kimseyle ilişkilendirilemeyecek şekilde) açık veri seti olarak yayımlanabilir. Veriler bunun dışında
+üçüncü kişilere aktarılmaz ve satılmaz.</p>
+
+<h3>6. Saklama süresi</h3>
+<p>Araştırma verileri, araştırmanın tamamlanmasından itibaren en fazla 5 yıl saklanır; bu sürenin sonunda silinir
+veya anonim hâle getirilir. Kimliksizleştirilmiş açık veri seti bu süreyle sınırlı değildir.</p>
+
+<h3>7. Haklarınız</h3>
+<p>Kanun'un 11. maddesi uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep
+etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında
+aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme, Kanun'un 7. maddesi
+çerçevesinde silinmesini veya yok edilmesini isteme, bu işlemlerin verilerin aktarıldığı üçüncü kişilere
+bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına
+itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme
+haklarına sahipsiniz. Açık rızanızı istediğiniz zaman geri alabilirsiniz.</p>
+<p>Taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uygun olarak
+<a href="mailto:{{ EPOSTA }}">{{ EPOSTA }}</a> adresine iletebilirsiniz; talepler en geç 30 gün içinde
+ücretsiz olarak sonuçlandırılır. Kaydınızı bulabilmemiz için sonuç sayfasında verilen <b>katılımcı kodunuzu</b>
+eklemeniz gerekir; adınızı tutmadığımız için kod olmadan kayıtlarınızı ayırt edemeyiz. Açık veri setinde
+yayımlanmış kimliksizleştirilmiş veriler kimseyle ilişkilendirilemediğinden geri çekilemez.</p>
+{% else %}
+<p>This notice is provided under Article 10 of the Turkish Personal Data Protection Law No. 6698 ("KVKK") and the
+Communiqué on the Procedures and Principles for Fulfilling the Obligation to Inform, to inform participants who use
+the FAIR-PASS web application.</p>
+
+<h3>1. Data controller</h3>
+<p>The data controller is the team of this research, carried out at Kırşehir Ahi Evran University:
+Asst. Prof. Ayla Kayabaş (principal investigator) and Aziz Muammer Çetiner (researcher).<br>
+Address: {{ ADRES }}<br>E-mail: <a href="mailto:{{ EPOSTA }}">{{ EPOSTA }}</a></p>
+
+<h3>2. Personal data processed</h3>
+<ul>
+<li><b>CV text:</b> the text of your Europass profile. Before it is stored, person names, e-mail addresses, phone
+numbers and links are removed automatically (pseudonymisation). Organisation names, dates, skills and experience
+descriptions remain, so the masked text is still personal data.</li>
+<li><b>Optional demographics:</b> age range and gender; and, asked optionally while the analysis runs, your
+citizenship and country of legal residence, English level (self-assessed), education, volunteering experience,
+European Solidarity Corps registration status and where you heard about the site (you may choose not to answer
+any of them). From these answers only whether you meet the European Solidarity Corps conditions is derived; they
+do not affect the ranking.</li>
+<li><b>Usage data:</b> a random browser ID, a random participant code, your language choice, the queue and
+analysis time and the outcome of the analysis, the listings and scores shown to you, your 👍/👎 votes, your
+interactions on the results page (when you opened/left it, how long the tab was visible, which listings appeared
+on screen, which listing links you opened, how far you scrolled), your survey answers and comment, which help-box
+answer your questions matched (the question text is not recorded) and only the domain of the site you came from.</li>
+</ul>
+<p><b>Not recorded:</b> what you type on the keyboard (keystrokes), your name, e-mail, phone number, Europass link
+and IP address are not recorded by the application. Your Europass link is used only to read your profile during the analysis. (The hosting provider's
+servers may keep IP addresses in short-lived technical logs for security; these are not added to the research
+data. The application itself keeps the IP address only in memory, for at most 10 minutes, to prevent request
+flooding; it is never written to disk or to the research data.)</p>
+<p>Please do not write <b>special categories of personal data</b> such as health, religion or association
+membership in your Europass profile. If written, they may appear in the masked CV text.</p>
+
+<h3>3. Purposes</h3>
+<ul>
+<li>ranking volunteering listings that suit your CV (providing the service);</li>
+<li>scientifically evaluating the accuracy of the ranking system, user satisfaction and search time, and reporting
+the results in academic publications;</li>
+<li>linking a return visit to your earlier one (via the participant code and the masked CV text);</li>
+<li>preparing a de-identified open research dataset.</li>
+</ul>
+
+<h3>4. Method of collection and legal basis</h3>
+<p>Data are collected electronically and automatically through the form, cookies and records created while you use
+this web application. The legal basis is your <b>explicit consent</b> under Article 5(1) of the KVKK, which you give
+by ticking the consent box on the start page. Cookies are used only to make the application work; no advertising
+or cross-site tracking cookies are used.</p>
+
+<h3>5. Transfer and storage location</h3>
+<p>Data are stored on the server running the application and in a private data repository provided by Hugging
+Face, Inc. (USA), accessible only to the research team. These providers host the data only on behalf of the research
+team, as data processors. Your data are therefore <b>transferred abroad</b>. The transfer is made under a standard
+contract in accordance with Article 9 of the KVKK and the Regulation on the Procedures and Principles for the Transfer
+of Personal Data Abroad; the standard contract is notified to the Personal Data Protection Authority within five
+business days of signature.</p>
+<p>Masked CV texts are never shared publicly. Other data may be published as an open dataset only in de-identified
+form (so that it cannot be linked to anyone). Data are not otherwise transferred to third parties or sold.</p>
+
+<h3>6. Retention</h3>
+<p>Research data are kept for at most 5 years after the research is completed, and then deleted or anonymised. The
+de-identified open dataset is not limited to this period.</p>
+
+<h3>7. Your rights</h3>
+<p>Under Article 11 of the KVKK you have the right to learn whether your personal data are processed, to request
+information if so, to learn the purpose of processing and whether data are used accordingly, to know the third
+parties in Turkey or abroad to whom data are transferred, to request correction of incomplete or inaccurate data, to
+request deletion or destruction under Article 7, to request that these actions be notified to third parties to whom
+data were transferred, to object to an outcome against you arising solely from automated analysis, and to claim
+compensation for damage caused by unlawful processing. You may withdraw your explicit consent at any time.</p>
+<p>You can send your requests, in line with the Communiqué on the Procedures and Principles for Applications to the
+Data Controller, to <a href="mailto:{{ EPOSTA }}">{{ EPOSTA }}</a>; requests are answered free of charge within 30
+days at the latest. Please include the <b>participant code</b> shown on the results page so that we can find your
+records; since we do not keep your name, we cannot identify your records without it. De-identified data already
+published in the open dataset cannot be withdrawn, as it cannot be linked to anyone.</p>
+{% endif %}
+</div>

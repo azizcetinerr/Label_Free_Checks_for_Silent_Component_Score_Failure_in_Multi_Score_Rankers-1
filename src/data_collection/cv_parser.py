@@ -15,9 +15,35 @@ from typing import List, Tuple
 import logging
 
 
+class EuropassHeadingLanguageError(Exception):
+    """The Europass page loaded and has section headings, but none of them is an English Europass heading.
+    The parser finds sections by their English titles, so such a profile would be read (almost) empty and give a
+    meaningless ranking. The web app stops and asks the participant for the English version of the profile."""
+
+    def __init__(self, heading_count: int):
+        super().__init__(f"Europass section headings are not in English ({heading_count} headings found)")
+        self.heading_count = heading_count
+
+
+# English section titles of the Europass e-Portfolio; any one of them on the page = English headings.
+# (The parser only reads Education and training, Work experience, Skills and Certificates; the rest are listed
+# so that an English profile without those sections is not taken for a non-English one.)
+ENGLISH_SECTION_TITLES = (
+    "About me", "Work experience", "Education and training", "Skills", "Language skills", "Digital skills",
+    "Certificates", "Driving licence", "Projects", "Volunteering", "Publications", "Honours and awards",
+    "Hobbies and interests", "Conferences and seminars", "Networks and memberships", "Recommendations",
+    "Creative works", "Social and political activities", "Management and leadership experience",
+    "Communication and interpersonal skills", "Organisational skills", "Job-related skills", "Other skills",
+)
+
+
 class EuropassCVParser:
     """Europass CV parser class"""
-    
+
+    # What the last parse found (only counts, nothing from the CV). Read by the web app right after a parse;
+    # the app runs one analysis at a time, so a class attribute is enough.
+    last_info: dict = {}
+
     def __init__(self, config: dict, logger: logging.Logger = None):
         """
         Args:
@@ -66,6 +92,15 @@ class EuropassCVParser:
             (full_text, skill_list) tuple
         """
 
+        # Returning participant who chose "refresh with my previous CV": the stored, masked CV text is used
+        # and the Europass page is not downloaded
+        override = self.config.get('_cv_text_override')
+        if override:
+            self.logger.info("Using the stored (masked) CV text of a returning participant")
+            EuropassCVParser.last_info = {'source': 'previous', 'lines': len([l for l in override.splitlines() if l.strip()])}
+            return override, []
+        EuropassCVParser.last_info = {'source': 'europass'}
+
         if not self.cv_url:
             # Check the config again (for dynamic updates)
             self.cv_url = self.config.get('data_sources', {}).get('europass_cv', {}).get('url', '')
@@ -77,7 +112,7 @@ class EuropassCVParser:
             self._setup_driver()
         
         try:
-            self.logger.info(f"Fetching Europass CV link: {self.cv_url}")
+            self.logger.info("Fetching the Europass CV page (the link is not logged)")
             self.driver.get(self.cv_url)
             
             # Wait for the page to load
@@ -109,27 +144,43 @@ class EuropassCVParser:
             
             cv_text_list = []
             cv_skill_list = []
-            
+
+            # Heading language check: sections are found by their English titles (see ENGLISH_SECTION_TITLES)
+            headings = [h.get_text(" ", strip=True) for h in soup.find_all("h2")]
+            english = [h for h in headings if any(t.lower() in h.lower() for t in ENGLISH_SECTION_TITLES)]
+            EuropassCVParser.last_info.update({'h2_count': len(headings), 'english_h2_count': len(english)})
+            if headings and not english:
+                self.logger.warning(f"Europass headings are not in English ({len(headings)} h2 headings, none English)")
+                raise EuropassHeadingLanguageError(len(headings))
+
             # Education section
-            self._extract_section(soup, "Education and training", cv_text_list)
-            
+            n_edu = self._extract_section(soup, "Education and training", cv_text_list)
+
             # Work experience
-            self._extract_section(soup, "Work experience", cv_text_list)
-            
+            n_work = self._extract_section(soup, "Work experience", cv_text_list)
+
             # Skills
             skills = self._extract_skills(soup)
             cv_text_list.extend(skills)
             cv_skill_list.extend(skills)
-            
+
             # Certificates
-            self._extract_section(soup, "Certificates", cv_text_list)
-            
+            n_cert = self._extract_section(soup, "Certificates", cv_text_list)
+
             # Join the full text
             cv_full_text = "\n".join(list(filter(None, cv_text_list)))
-            
+            EuropassCVParser.last_info.update({
+                'sections_found': sum(n > 0 for n in (n_edu, n_work, len(skills), n_cert)),
+                'education_lines': n_edu, 'work_lines': n_work, 'skill_items': len(skills),
+                'certificate_lines': n_cert,
+                'lines': len([l for l in cv_full_text.splitlines() if l.strip()]),
+            })
+
             self.logger.info(f"Found {len(cv_skill_list)} raw skill texts in the CV")
-            
+
             return cv_full_text, cv_skill_list
+        except EuropassHeadingLanguageError:
+            raise
             
         except Exception as e:
             self.logger.error(f"CV parsing error: {e}", exc_info=True)
@@ -139,15 +190,19 @@ class EuropassCVParser:
                 self.driver.quit()
                 self.logger.info("Browser closed")
     
-    def _extract_section(self, soup: BeautifulSoup, section_name: str, text_list: List[str]):
-        """Extracts a specific section"""
+    def _extract_section(self, soup: BeautifulSoup, section_name: str, text_list: List[str]) -> int:
+        """Extracts a specific section; returns the number of non-empty lines added"""
+        added = 0
         header = soup.find("h2", string=lambda t: t and section_name in t)
         if header:
             current_tag = header.find_next_sibling()
             while current_tag and current_tag.name != 'h2':
                 if current_tag.name in ['p', 'h4']:
-                    text_list.append(current_tag.text.strip())
+                    text = current_tag.text.strip()
+                    text_list.append(text)
+                    added += bool(text)
                 current_tag = current_tag.find_next_sibling()
+        return added
     
     def _extract_skills(self, soup: BeautifulSoup) -> List[str]:
         """Extracts the skills section"""

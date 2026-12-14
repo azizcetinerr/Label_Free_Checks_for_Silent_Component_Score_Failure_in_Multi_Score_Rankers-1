@@ -1,0 +1,17 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül E — NLI kanıtı
+
+**Ölçülen.** İlan becerisi ifadeleri kural tabanlı eşleştirmeyle ESCO kavramına bağlandı; kişi × beceri çiftlerinde E
+(en yüksek entailment) ve M (en yüksek kosinüs) için sahip olunan / olunmayan ayrımının AUC'si; olumsuz ve abartılı
+cümleler.
+
+**Hipotezler.** H-E1 (örtük-yalnız kişide E katkı verir): *desteklenmiyor* — EN yalnız anlatılan becerilerde AUC E
+{{E_auc_en_ortuk}}, M {{M_auc_en_ortuk}}; ablasyonda E eklenince nDCG@10 {{G_abl_M}} → {{G_abl_ME}}. H-E2 (olumsuz
+cümle yanlış pozitif kanıt üretir): *destekleniyor* — olumsuzlanan {{E_olumsuz}}, hiç geçmeyen {{E_yok}}. H-E3:
+ayrıca hesaplanmadı; TR içerikte AUC {{E_auc_tr_ortuk}}.
+
+**Sayılar.** EN açık becerilerde AUC E {{E_auc_en_acik}}, M {{M_auc_en_acik}}. Abartılı iddiadaki becerinin E'si
+{{E_abarti}}, aynı kişinin diğer gerçek becerileri {{E_abarti_diger}}. Olumsuzlanan becerinin M'si {{M_olumsuz}} (etiket
+cümlede geçtiği için), hiç geçmeyenin {{M_yok}}.
+
+**Dosyalar.** `auc_mod.csv`, `etiket_ozet.csv`, `abarti.csv`, `kontrollu_mod_auc.csv`; şekil `sekiller/sekil3_kanit_auc.*`.

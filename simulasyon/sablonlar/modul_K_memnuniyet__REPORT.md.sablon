@@ -1,0 +1,11 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül K — Simüle kullanıcı memnuniyeti
+
+*Simüle edilmiş kullanıcı modeli altında; gerçek web çalışmasının yerini tutmaz.*
+
+**Sayılar (W1).** İlk-10 fayda: rastgele {{K_rast_fayda}}, v3_noL {{K_v3_fayda}}, BM25 {{K_bm25_fayda}}, orakl
+{{K_orakl_fayda}}. Memnuniyet: rastgele {{K_rast_puan}}, v3_noL {{K_v3_puan}}, BM25 {{K_bm25_puan}}. v3_noL'de boş
+oturum {{K_v3_bos}}. 200 rastgele ağırlık setinde v3_noL {{K_duy_v3}} ({{K_duy_v3_p05}}–{{K_duy_v3_p95}}), BM25
+{{K_duy_bm25}}.
+
+**Dosyalar.** `ozet.csv` (W1/W2/W3), `oturum_kisi.csv`, `duyarlilik.csv`; kullanıcı modeli `cekirdek/kullanici.py`.

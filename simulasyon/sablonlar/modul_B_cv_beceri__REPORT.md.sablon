@@ -1,0 +1,25 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül B — CV beceri çıkarımı (SkillNER)
+
+**Ölçülen.** Ayrıştırılmış ve tam CV metninden çıkan ifadeler, kişinin kavramlarıyla kural tabanlı eşleştirildi
+(eşitlik ya da en az iki kelimelik içerme; model yok). Duyarlılık kavram düzeyinde; kesinlik 87 kavramlık evren içinde.
+
+**Hipotez.** H-B1 (EN etiket biçiminde duyarlılık ≥ 0,5; TR'de ≤ 0,1): *kısmen* — EN etiket biçiminde
+{{B_duy_en_etiket}} (eşik tutmadı), TR içerikte açık becerilerde {{B_duy_tr_acik}} (tuttu).
+
+**Sayılar.** EN açık {{B_duy_en_acik}}, EN yalnız anlatılan {{B_duy_en_ortuk}}, EN üst kavram biçimi {{B_duy_en_ust}};
+DE {{B_duy_de_acik}}, ES {{B_duy_es_acik}}. Hiç beceri çıkmayan TR içerikli CV oranı {{B_sifir_tr}}. EN'de
+çıkan ifadelerde evren dışı payı {{B_disi_en}}; evren içi kesinlik {{B_kes_en}}.
+
+**Dosyalar.** `kesinlik_ozet.csv`, `duyarlilik_dil_*.csv`, `beceri_satirlari.csv`.
+**Makine çevirisi kolu** (kontrollü kopyalar, n = {{B_mt_n}}; `opus-mt-tr-en`, satır satır). nDCG@10 TR
+{{B_mt_ndcg_tr_icerik}} → çeviri {{B_mt_ndcg_tr_mt}} (EN kopya {{B_mt_ndcg_en}}); fark {{B_mt_fark_mt_tr}}
+[{{B_mt_fark_mt_tr_alt}}, {{B_mt_fark_mt_tr_ust}}], EN ile kalan açık {{B_mt_fark_en_mt}} [{{B_mt_fark_en_mt_alt}},
+{{B_mt_fark_en_mt_ust}}]. Açık beceri duyarlılığı {{B_mt_duy_tr_icerik}} → {{B_mt_duy_tr_mt}} (EN {{B_mt_duy_en}});
+hiç beceri çıkmayan oran {{B_mt_sifir_tr_icerik}} → {{B_mt_sifir_tr_mt}}; EN kopyayla ilk-10 Jaccard {{B_mt_jac}}.
+Şablonlardaki Türkçe beceri adları İngilizce ESCO etiketinin elle yazılmış birebir karşılığı olduğundan kazanç
+iyimser olabilir.
+(`mt_kolu.csv`, `mt_kisi.csv`; `deneyler/mt_uret.py`, `deneyler/mt_analiz.py`; model ve commit
+`calismalar/2026-12-13_mt/mt_bilgi.json`)
+
+**Sınır.** Eşleştirme kuralı katı → duyarlılık alt sınır.

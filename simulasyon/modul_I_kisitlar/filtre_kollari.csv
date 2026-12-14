@@ -1,0 +1,7 @@
+kol,yari,n,nDCG10_rel,ihlal10
+filtre_gercekci,A,2237,0.196,0.2153
+filtre_gercekci,B,2249,0.1957,0.1853
+filtre_ust_sinir,A,2237,0.2386,0.0
+filtre_ust_sinir,B,2249,0.2319,0.0
+v3_noL,A,2237,0.1212,0.5497
+v3_noL,B,2249,0.1148,0.544

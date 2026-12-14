@@ -1,0 +1,31 @@
+karsilastirma,cv_dil,hucre_ayni_yon,karar
+v3_noL - bm25,de,0/10,desteklenmiyor/belirsiz
+v3_noL - bm25,en,0/10,desteklenmiyor/belirsiz
+v3_noL - bm25,es,0/10,desteklenmiyor/belirsiz
+v3_noL - bm25,karisik_baslik,0/10,desteklenmiyor/belirsiz
+v3_noL - bm25,tr_icerik,0/10,desteklenmiyor/belirsiz
+v3_noL - orakl,de,0/10,desteklenmiyor/belirsiz
+v3_noL - orakl,en,0/10,desteklenmiyor/belirsiz
+v3_noL - orakl,es,0/10,desteklenmiyor/belirsiz
+v3_noL - orakl,karisik_baslik,0/10,desteklenmiyor/belirsiz
+v3_noL - orakl,tr_icerik,0/10,desteklenmiyor/belirsiz
+v3_noL - populerlik,de,10/10,destekleniyor
+v3_noL - populerlik,en,10/10,destekleniyor
+v3_noL - populerlik,es,10/10,destekleniyor
+v3_noL - populerlik,karisik_baslik,10/10,destekleniyor
+v3_noL - populerlik,tr_icerik,7/10,desteklenmiyor/belirsiz
+v3_noL - rastgele,de,10/10,destekleniyor
+v3_noL - rastgele,en,10/10,destekleniyor
+v3_noL - rastgele,es,10/10,destekleniyor
+v3_noL - rastgele,karisik_baslik,10/10,destekleniyor
+v3_noL - rastgele,tr_icerik,9/10,şablona bağlı
+v3_noL - tfidf,de,0/10,desteklenmiyor/belirsiz
+v3_noL - tfidf,en,0/10,desteklenmiyor/belirsiz
+v3_noL - tfidf,es,0/10,desteklenmiyor/belirsiz
+v3_noL - tfidf,karisik_baslik,0/10,desteklenmiyor/belirsiz
+v3_noL - tfidf,tr_icerik,0/10,desteklenmiyor/belirsiz
+v3_noL - yogun,de,0/10,desteklenmiyor/belirsiz
+v3_noL - yogun,en,1/10,desteklenmiyor/belirsiz
+v3_noL - yogun,es,0/10,desteklenmiyor/belirsiz
+v3_noL - yogun,karisik_baslik,0/10,desteklenmiyor/belirsiz
+v3_noL - yogun,tr_icerik,0/10,desteklenmiyor/belirsiz

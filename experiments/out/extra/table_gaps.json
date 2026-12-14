@@ -1,0 +1,216 @@
+{
+  "pairs": {
+    "n_pairs": 100,
+    "n_related": 50,
+    "statistics_estimated_on": "8000 distinct ESCO phrases of esco_pairs.csv, no labels; not on the 100 pairs",
+    "untransformed_auc": 0.4376,
+    "untransformed_auc_reference": 0.4376,
+    "auc": {
+      "standardized": 0.732,
+      "all_but_the_top_D7": 0.9376,
+      "whitening_k256": 0.9351999999999999
+    },
+    "esco_auc_check_recomputed_vs_postprocess_json": {
+      "raw": [
+        0.627266,
+        0.62726925
+      ],
+      "standardized": [
+        0.79880125,
+        0.79880175
+      ],
+      "all_but_the_top_D7": [
+        0.9298285000000002,
+        0.9298297499999999
+      ],
+      "whitening_k256": [
+        0.931025,
+        0.9310262499999999
+      ]
+    },
+    "status": "added before review; descriptive, not tested"
+  },
+  "environment": {
+    "pairs": {
+      "python": "3.11.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "torch": "2.5.1",
+      "transformers": "4.57.1",
+      "device": "mps",
+      "seed": 2026,
+      "seconds": 28.3,
+      "date": "2026-12-13 16:00"
+    },
+    "random": {
+      "python": "3.11.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "torch": "2.5.1",
+      "transformers": "4.57.1",
+      "device": null,
+      "seed": 2026,
+      "seconds": 66.0,
+      "date": "2026-12-13 16:02"
+    },
+    "mold": {
+      "python": "3.11.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "torch": "2.5.1",
+      "transformers": "4.57.1",
+      "device": "mps",
+      "seed": 2026,
+      "seconds": 98.3,
+      "date": "2026-12-13 16:06"
+    },
+    "synthetic": {
+      "python": "3.11.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "torch": "2.5.1",
+      "transformers": "4.57.1",
+      "device": null,
+      "seed": 2026,
+      "seconds": 2.8,
+      "date": "2026-12-13 16:09"
+    }
+  },
+  "random": {
+    "main_ranking": "Fused (v3)",
+    "n_listings": 939,
+    "n_lists": 10000,
+    "seed": 2026,
+    "k": 10,
+    "shared_with_main_first_ten": {
+      "median": 0.0,
+      "p025": 0.0,
+      "p975": 1.0,
+      "mean": 0.1112,
+      "expected_mean": 0.10649627263045794,
+      "distribution": {
+        "0": 8933,
+        "1": 1023,
+        "2": 43,
+        "3": 1
+      }
+    },
+    "ild_check_recomputed_vs_diagnostics_json": {
+      "median": [
+        0.3382716476917267,
+        0.3382716476917267
+      ],
+      "p025": [
+        0.27810908257961275,
+        0.27810908257961275
+      ],
+      "p975": [
+        0.42664741873741147,
+        0.42664741873741147
+      ]
+    },
+    "status": "added before review; descriptive, not tested"
+  },
+  "mold": {
+    "statistics_estimated_on": "8000 distinct ESCO phrases (as in `pairs`)",
+    "status": "added before review; descriptive systems, not tested; the preregistered M - M_old test uses the untransformed M_old and is unchanged",
+    "snapshot": {
+      "cv_skills_file": "/Users/acetiner/Desktop/Tubitak_Proje1/experiments/out/cv_skills_used.txt",
+      "n_cv_skills": 49,
+      "n_listings": 939,
+      "n_listings_with_skills": 898,
+      "main_ranking": "Fused (v3)",
+      "variants": {
+        "untransformed": {
+          "sd": 0.03028683029468042,
+          "min": 99.60674455776143,
+          "max": 99.91647620269715,
+          "spearman_with_description_length": -0.08357594689115577,
+          "shared_with_main_first_ten": 0,
+          "shared_with_stored_M_old_first_ten": 0
+        },
+        "standardized": {
+          "sd": 6.236251216009955,
+          "min": 29.35386339993686,
+          "max": 95.57336562081937,
+          "spearman_with_description_length": 0.060438321074966515,
+          "shared_with_main_first_ten": 0,
+          "shared_with_stored_M_old_first_ten": 0
+        },
+        "all_but_the_top_D7": {
+          "sd": 6.600070733164008,
+          "min": 22.61911500957093,
+          "max": 97.61214172426187,
+          "spearman_with_description_length": 0.03900691480143887,
+          "shared_with_main_first_ten": 0,
+          "shared_with_stored_M_old_first_ten": 0
+        },
+        "whitening_k256": {
+          "sd": 6.796883076370177,
+          "min": 20.454610556248486,
+          "max": 98.1222664283786,
+          "spearman_with_description_length": 0.005016304732612955,
+          "shared_with_main_first_ten": 1,
+          "shared_with_stored_M_old_first_ten": 0
+        }
+      },
+      "check_untransformed_vs_stored_M_Score_Raw": {
+        "max_abs_diff": 0.30297598555736727,
+        "spearman": 0.4271901093931097,
+        "stored_sd": 0.04434953675321912,
+        "stored_min": 99.38758850097656,
+        "stored_max": 99.87317657470705
+      },
+      "note": "the untransformed recomputation does not reproduce the stored M_Score_Raw exactly (the reported run's CV skill list and vectorizer call are not available; cv_skills_used.txt is the experiment's re-extraction); compare the transformed variants with the untransformed row of this file"
+    },
+    "talentclef": {
+      "data": "/Users/acetiner/Desktop/Tubitak_Proje1/data/external/talentclef/TaskA/development/en",
+      "skills_cache": "/Users/acetiner/Desktop/Tubitak_Proje1/experiments/out/talentclef/cache",
+      "n_queries": 10,
+      "n_cvs": 472,
+      "stored_M_old_means": {
+        "ndcg@10": 0.7321131312281419,
+        "map": 0.5746640226653718,
+        "p@10": 0.7,
+        "recall@100": 0.6473133116883117
+      },
+      "variants": {
+        "untransformed": {
+          "ndcg@10": 0.7321131312281419,
+          "map": 0.5746640226653718,
+          "p@10": 0.7,
+          "recall@100": 0.6473133116883117
+        },
+        "standardized": {
+          "ndcg@10": 0.8988957601192448,
+          "map": 0.7776335817344895,
+          "p@10": 0.8699999999999999,
+          "recall@100": 0.8966053391053391
+        },
+        "all_but_the_top_D7": {
+          "ndcg@10": 0.8646491373584165,
+          "map": 0.7650421065222033,
+          "p@10": 0.85,
+          "recall@100": 0.9038293650793652
+        },
+        "whitening_k256": {
+          "ndcg@10": 0.8793866487574263,
+          "map": 0.7668896803324368,
+          "p@10": 0.8600000000000001,
+          "recall@100": 0.9043163780663781
+        }
+      },
+      "check_untransformed_max_abs_diff_per_query": 1.1102230246251565e-16
+    }
+  },
+  "synthetic": {
+    "source": "simulasyon/modul_D_eslestirme/kesif_yogun_ozet.csv",
+    "n_candidates": 4486,
+    "dense_cv_text_ndcg10_pooled": 0.358,
+    "dense_cv_text_ndcg10_half": {
+      "A": 0.2997,
+      "B": 0.4159
+    },
+    "dense_cv_and_letter_ndcg10_half": {
+      "A": 0.343,
+      "B": 0.434
+    },
+    "status": "exploratory, not preregistered; checked by simulasyon/dogrula.py"
+  }
+}

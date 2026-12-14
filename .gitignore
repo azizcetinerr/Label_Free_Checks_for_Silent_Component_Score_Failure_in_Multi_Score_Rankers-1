@@ -97,3 +97,4 @@ experiments/out/talentclef/*
 !experiments/out/original_run_log_excerpt.txt
 # Portal API response of 4 February 2026 (public listing data), input of experiments/snapshot_compare
 !outputs/api_cache.json
+.yedek_*/

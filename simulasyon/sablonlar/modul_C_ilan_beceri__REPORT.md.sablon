@@ -1,0 +1,15 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül C — İlan beceri çıkarımı
+
+**Ölçülen.** Sentetik ilanlardan çıkan beceriler, ilanın zorunlu/tercih kavramlarıyla (B'deki kuralla) karşılaştırıldı;
+dil süzgecinden önce ve sonra.
+
+**Hipotezler.** H-C1 (FR/ES/DE'de süzgeç sonrası duyarlılık EN'nin yarısından az): *destekleniyor* — EN {{C_duy_en}},
+FR {{C_duy_fr}}, DE {{C_duy_de}}. H-C2 (istekler sistemin hiçbir alanında temsil edilmez): *kısmen* — yaş, ehliyet ve
+tarih beceri listesinde hiç geçmiyor; dil isteği olan ilanlarda dil adının beceri olarak geçme oranı {{C_dil_istegi_listede}};
+düzey (A1–C2) geçmiyor.
+
+**Sayılar.** Süzgeçten sonra beceri listesi boş kalan ilan: DE {{C_bos_de}}, FR {{C_bos_fr}}, ES {{C_bos_es}},
+EN {{C_bos_en}}.
+
+**Dosyalar.** `duyarlilik.csv`, `ilan_ozet_dil.csv`, `istek_temsili.csv`.

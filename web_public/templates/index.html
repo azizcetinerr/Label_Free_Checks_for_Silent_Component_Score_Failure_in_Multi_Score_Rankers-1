@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ dil }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EMPOWERING USER CONTROL IN JOB MATCHING SYSTEMS</title>
+    <title>{{ t('page_title') }}</title>
+    {% include '_dil.html' %}
     <style>
         * {
             margin: 0;
@@ -13,7 +14,7 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #5145cd 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -80,8 +81,8 @@
 
         input[type="url"]:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #5145cd;
+            box-shadow: 0 0 0 3px rgba(81, 69, 205, 0.1);
         }
 
         .help-text {
@@ -94,7 +95,7 @@
         .btn {
             width: 100%;
             padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #5145cd 0%, #764ba2 100%);
             color: white;
             border: none;
             border-radius: 10px;
@@ -107,7 +108,7 @@
 
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 20px rgba(81, 69, 205, 0.3);
         }
 
         .btn:active {
@@ -155,7 +156,7 @@
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(90deg, #5145cd 0%, #764ba2 100%);
             width: 0%;
             transition: width 0.3s ease;
             display: flex;
@@ -175,7 +176,7 @@
 
         .progress-time {
             text-align: center;
-            color: #999;
+            color: #595959;
             font-size: 0.9em;
             margin-top: 5px;
         }
@@ -233,7 +234,7 @@
         }
 
         .example-link {
-            color: #667eea;
+            color: #5145cd;
             text-decoration: none;
             font-size: 0.9em;
             display: inline-block;
@@ -269,13 +270,13 @@
 
         .consent-box details summary {
             cursor: pointer;
-            color: #667eea;
+            color: #5145cd;
             margin-top: 4px;
         }
 
         .counter {
             text-align: center;
-            color: #888;
+            color: #595959;
             font-size: 0.88em;
             margin-top: 18px;
             min-height: 1.2em;
@@ -283,70 +284,233 @@
 
         .footer-info {
             text-align: center;
-            color: #aaa;
+            color: #6b6b6b;
             font-size: 0.78em;
             margin-top: 14px;
             line-height: 1.5;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        select:focus-visible, input:focus-visible, .btn:focus-visible, a:focus-visible, summary:focus-visible {
+            outline: 3px solid #4b3fb5;
+            outline-offset: 2px;
+        }
+
+        .info-form {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #e3e3e3;
+        }
+
+        .info-title { font-size: 1.05em; color: #333; margin-bottom: 4px; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 12px 0;
+        }
+
+        .info-grid label { font-weight: 600; font-size: .9em; }
+        .info-grid select { margin-top: 4px; font-weight: 400; }
+
+        .btn-secondary { background: #4b3fb5; }
+
+        .lang-panel {
+            margin-top: 24px;
+            padding: 20px;
+            border: 2px solid #f0c36d;
+            background: #fff8e6;
+            border-radius: 12px;
+            color: #4a3b00;
+            line-height: 1.55;
+        }
+
+        .lang-panel h2 { font-size: 1.2em; margin-bottom: 8px; }
+        .lang-panel ol { margin: 10px 0 10px 22px; }
+        .lang-panel .btn { margin-top: 12px; }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; align-items: flex-start; }
+            .container { padding: 22px 16px; border-radius: 14px; }
+            h1 { font-size: 1.5em; }
+            .subtitle { font-size: 1em; margin-bottom: 20px; }
+            .info-grid { grid-template-columns: 1fr; }
+            input[type="url"], select { font-size: 16px; }   /* no zoom-in on iOS */
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🎯 CV Matching System</h1>
-        <p class="subtitle">Enter your Europass CV link and we will find the projects that suit you best</p>
+        {% include '_dil_dugme.html' %}
+        <h1>{{ t('h1') }}</h1>
+        <p class="subtitle">{{ t('subtitle') }}</p>
 
         <form id="cvForm">
             <div class="form-group">
-                <label for="cvUrl">Europass CV link</label>
+                <label>{{ t('first_visit') }}</label>
+                <label style="font-weight:400"><input type="radio" name="returning" value="no" checked> {{ t('yes_first') }}</label>
+                <label style="font-weight:400"><input type="radio" name="returning" value="yes"> {{ t('no_before') }}</label>
+                <input type="text" id="participantCode" maxlength="7" autocomplete="off" style="display:none"
+                       placeholder="{{ t('code_placeholder') }}">
+                <div class="help-text">{{ t('code_help') }}</div>
+                <div id="codeStatus" class="help-text"></div>
+                <div id="returnChoice" style="display:none;margin-top:10px">
+                    <label>{{ t('what_do') }}</label>
+                    <label style="font-weight:400"><input type="radio" name="cvMode" value="reuse"> {{ t('reuse') }}</label>
+                    <label style="font-weight:400"><input type="radio" name="cvMode" value="update"> {{ t('update') }}</label>
+                    <div id="reuseNote" class="help-text"></div>
+                </div>
+            </div>
+
+            <div class="form-group cv-input">
+                <label for="cvUrl">{{ t('cv_link_label') }}</label>
                 <input 
                     type="url" 
                     id="cvUrl" 
                     name="cvUrl" 
                     placeholder="https://europa.eu/europass/eportfolio/api/eprofile/shared-profile/..."
-                    required
                 >
                 <div class="help-text">
-                    Paste the sharing link of your Europass CV here.
+                    {{ t('cv_link_help') }}
                     <br>
-                    <a href="#" class="example-link" onclick="fillExample(); return false;">Example link format</a>
+                    <a href="#" class="example-link" onclick="fillExample(); return false;">{{ t('example_link') }}</a>
+                    · <a href="https://europass.europa.eu/{{ dil }}" target="_blank" rel="noopener" class="example-link">{{ t('no_europass') }}</a>
                 </div>
             </div>
 
+            <div class="form-group new-participant-only">
+                <label for="ageBand">{{ t('age_label') }}</label>
+                <select id="ageBand">
+                    <option value="">{{ t('prefer_not') }}</option>
+                    <option value="18-20">18–20</option>
+                    <option value="21-24">21–24</option>
+                    <option value="25-27">25–27</option>
+                    <option value="28-30">28–30</option>
+                    <option value="31+">{{ t('age_31plus') }}</option>
+                </select>
+            </div>
+            <div class="form-group new-participant-only">
+                <label for="gender">{{ t('gender_label') }}</label>
+                <select id="gender">
+                    <option value="">{{ t('prefer_not') }}</option>
+                    <option value="female">{{ t('female') }}</option>
+                    <option value="male">{{ t('male') }}</option>
+                    <option value="other">{{ t('other') }}</option>
+                </select>
+            </div>
+
+            <!-- İki kutu: araştırma onayı (açık rıza) + 18 yaş. İsteğe bağlı olan yalnızca yaş aralığı ve cinsiyet.
+                 Ayrıntılı metin: templates/_kvkk_metni.html (onaylanan aydınlatma metniyle aynı tutulmalı). -->
+            <div style="margin:18px 0 6px;font-weight:600;color:#555">{{ t('required') }}</div>
             <label class="consent-box" for="consent">
                 <input type="checkbox" id="consent" required>
                 <span>
-                    This system is the prototype of a TUBITAK 2209-A research project. Your CV link is used only for the
-                    analysis and is <b>not stored</b>. Visits, analysis duration and the feedback you give are recorded
-                    <b>anonymously</b> and used in scientific publications only as aggregate statistics.
+                    {{ t('consent_main')|safe }}
                     <details>
-                        <summary>Details</summary>
-                        Recorded: a random browser ID (cookie), whether the analysis succeeded and its duration,
-                        the 👍/👎 votes you give to the recommended projects and the short survey answers. Your name, e-mail, IP address
-                        and CV content are not recorded. Participation is voluntary; you can close the page at any time.
+                        <summary>{{ t('details') }}</summary>
+                        {{ t('consent_details') }}
+                        <a href="/kvkk" target="_blank" rel="noopener">{{ t('kvkk_link') }}</a>
                     </details>
                 </span>
             </label>
-
-            <button type="submit" class="btn" id="submitBtn">
-                Analyze
-            </button>
+            <label class="consent-box new-participant-only" for="adult">
+                <input type="checkbox" id="adult">
+                <span>{{ t('adult') }}</span>
+            </label>
+            <button type="submit" class="btn" id="submitBtn">{{ t('analyze') }}</button>
         </form>
+
+        {% include '_sss_kutu.html' %}
 
         <div class="error-message" id="errorMessage"></div>
         <div class="success-message" id="successMessage"></div>
 
         <div class="progress-container" id="progressContainer">
-            <div class="progress-bar">
+            <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                 aria-labelledby="progressMessage" id="progressBar">
                 <div class="progress-fill" id="progressFill">0%</div>
             </div>
-            <div class="progress-message" id="progressMessage">Preparing...</div>
-            <div class="progress-time" id="progressTime">Elapsed time: 0 seconds</div>
+            <div class="progress-message" id="progressMessage" aria-live="polite">{{ t('preparing') }}</div>
+            <div class="progress-time" id="progressTime">{{ t('elapsed_s', s=0) }}</div>
+            <div class="progress-time" id="progressEta"></div>
+            <div class="help-text" style="text-align:center;margin-top:8px">{{ t('wait_note') }}</div>
+
+            <!-- Optional questions while waiting (participant_info). Never block the analysis. -->
+            <form id="infoForm" class="info-form" style="display:none" novalidate>
+                <h2 class="info-title">{{ t('info_title') }}</h2>
+                <p class="help-text">{{ t('info_sub') }}</p>
+                <div class="info-grid">
+                    <label for="infoCitizenship">{{ t('info_citizenship') }}
+                        <select id="infoCitizenship" name="citizenship">
+                            <option value="">{{ t('prefer_not') }}</option>
+                            {% for code, name in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                            <option value="OTHER">{{ t('info_other_country') }}</option>
+                        </select></label>
+                    <label for="infoResidence">{{ t('info_residence') }}
+                        <select id="infoResidence" name="residence">
+                            <option value="">{{ t('prefer_not') }}</option>
+                            {% for code, name in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                            <option value="OTHER">{{ t('info_other_country') }}</option>
+                        </select></label>
+                    <label for="infoEnglish">{{ t('info_english') }}
+                        <select id="infoEnglish" name="english_level">
+                            <option value="">{{ t('prefer_not') }}</option>
+                            {% for l in info_fields.ENGLISH_LEVELS %}<option value="{{ l }}">{{ t('info_native') if l == 'native' else l }}</option>{% endfor %}
+                        </select></label>
+                    <label for="infoEducation">{{ t('info_education') }}
+                        <select id="infoEducation" name="education">
+                            <option value="">{{ t('prefer_not') }}</option>
+                            {% for v in info_fields.EDUCATION %}<option value="{{ v }}">{{ t('edu_' ~ v) }}</option>{% endfor %}
+                        </select></label>
+                    <label for="infoVolunteering">{{ t('info_volunteering') }}
+                        <select id="infoVolunteering" name="volunteering_experience">
+                            <option value="">{{ t('prefer_not') }}</option>
+                            {% for v in info_fields.VOLUNTEERING %}<option value="{{ v }}">{{ t('vol_' ~ v) }}</option>{% endfor %}
+                        </select></label>
+                    <label for="infoEsc">{{ t('info_esc') }}
+                        <select id="infoEsc" name="esc_registered">
+                            <option value="">{{ t('prefer_not') }}</option>
+                            {% for v in info_fields.ESC_STATUS %}<option value="{{ v }}">{{ t('esc_' ~ v) }}</option>{% endfor %}
+                        </select></label>
+                    <label for="infoHeard">{{ t('info_heard') }}
+                        <select id="infoHeard" name="heard_from">
+                            <option value="">{{ t('prefer_not') }}</option>
+                            {% for v in info_fields.HEARD_FROM %}<option value="{{ v }}">{{ t('heard_' ~ v) }}</option>{% endfor %}
+                        </select></label>
+                </div>
+                <button type="submit" class="btn btn-secondary" id="infoSave">{{ t('info_save') }}</button>
+                <div class="help-text" id="infoStatus" aria-live="polite"></div>
+            </form>
+        </div>
+
+        <!-- Europass headings not in English: the analysis was stopped on purpose, no recommendations -->
+        <div class="lang-panel" id="langPanel" style="display:none" role="alert">
+            <h2>{{ t('lang_head_title') }}</h2>
+            <p>{{ t('lang_head_body') }}</p>
+            <ol>
+                <li>{{ t('lang_head_step1') }}</li>
+                <li>{{ t('lang_head_step2') }}</li>
+                <li>{{ t('lang_head_step3') }}</li>
+            </ol>
+            <p class="help-text">{{ t('lang_head_no_en') }}</p>
+            <button type="button" class="btn" id="langRetry">{{ t('lang_head_retry') }}</button>
         </div>
 
         <div id="survey"></div>
 
         <div class="counter" id="counter"></div>
-        <div class="footer-info">FAIR-PASS · Europass-based fair volunteer matching · TUBITAK 2209-A</div>
+        <div class="footer-info">{{ t('footer') }}</div>
+        {% include '_kvkk_alt.html' %}
     </div>
 
     <script src="/static/survey.js"></script>
@@ -361,6 +525,68 @@
         const errorMessage = document.getElementById('errorMessage');
         const successMessage = document.getElementById('successMessage');
         let sessionId = null;
+        const kodKutusu = document.getElementById('participantCode');
+        const kodDurumu = document.getElementById('codeStatus');
+        const secimKutusu = document.getElementById('returnChoice');
+        const reuseNotu = document.getElementById('reuseNote');
+        const reuseRadyo = document.querySelector('input[name="cvMode"][value="reuse"]');
+        const updateRadyo = document.querySelector('input[name="cvMode"][value="update"]');
+        const kayitliKod = (document.cookie.match(/(?:^|;\s*)fp_kod=([^;]+)/) || [])[1];
+        let kodDogrulandi = false;     // only a code the server knows unlocks the returning-participant path
+        let oncekiCvVar = false;       // a masked CV text was kept at an earlier visit (CV box ticked then)
+
+        const geriDonen = () => document.querySelector('input[name="returning"]:checked').value === 'yes';
+        const cvModu = () => (document.querySelector('input[name="cvMode"]:checked') || {}).value || '';
+        function goster(secici, acik) {
+            document.querySelectorAll(secici).forEach(el => { el.style.display = acik ? '' : 'none'; });
+        }
+        // New participant: link, age, gender, 18+ and the optional CV box.
+        // Returning participant: only the code; after the code is found, a choice; the link only for "update".
+        function gorunumuGuncelle() {
+            const geri = geriDonen();
+            kodKutusu.style.display = geri ? 'block' : 'none';
+            goster('.new-participant-only', !geri);
+            secimKutusu.style.display = geri && kodDogrulandi ? 'block' : 'none';
+            goster('.cv-input', !geri || (kodDogrulandi && cvModu() === 'update'));
+        }
+        async function koduKontrolEt() {
+            const kod = kodKutusu.value.trim().toUpperCase();
+            kodDogrulandi = false; oncekiCvVar = false;
+            kodDurumu.textContent = '';
+            if (!/^[A-HJ-NP-Z2-9]{3}-[A-HJ-NP-Z2-9]{3}$/.test(kod)) {
+                if (kod) kodDurumu.textContent = L('code_format');
+                gorunumuGuncelle();
+                return;
+            }
+            try {
+                const r = await fetch('/api/participant-code', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                                                body: JSON.stringify({code: kod})});
+                const d = await r.json();
+                kodDogrulandi = !!d.found;
+                oncekiCvVar = !!d.cv_available;
+                kodDurumu.textContent = kodDogrulandi ? L('welcome_back') : L('code_not_found');
+                reuseRadyo.disabled = !oncekiCvVar;
+                reuseNotu.textContent = kodDogrulandi && !oncekiCvVar
+                    ? L('reuse_unavailable')
+                    : '';
+                if (kodDogrulandi) {
+                    if (!oncekiCvVar) updateRadyo.checked = true;
+                    else if (!cvModu()) reuseRadyo.checked = true;
+                }
+            } catch (_) { /* network error: stay on the code step */ }
+            gorunumuGuncelle();
+        }
+        kodKutusu.addEventListener('change', koduKontrolEt);
+        kodKutusu.addEventListener('blur', koduKontrolEt);
+        document.querySelectorAll('input[name="cvMode"]').forEach(r => r.addEventListener('change', gorunumuGuncelle));
+        document.querySelectorAll('input[name="returning"]').forEach(r => r.addEventListener('change', () => {
+            if (geriDonen()) {
+                if (kayitliKod && !kodKutusu.value) kodKutusu.value = decodeURIComponent(kayitliKod);
+                if (kodKutusu.value) { koduKontrolEt(); return; }
+            }
+            gorunumuGuncelle();
+        }));
+        gorunumuGuncelle();
         let statusInterval = null;
         let timeInterval = null;
         let startTime = null;
@@ -369,7 +595,7 @@
         fetch('/api/counter').then(r => r.json()).then(d => {
             if (d && d.analysis_count > 0) {
                 // Note: like counts are deliberately not shown here (so as not to influence the survey answers)
-                document.getElementById('counter').textContent = `${d.analysis_count} analyses so far`;
+                document.getElementById('counter').textContent = L('analyses_so_far', {n: d.analysis_count});
             }
         }).catch(() => {});
 
@@ -395,8 +621,59 @@
         function updateProgress(progress, message) {
             progressFill.style.width = progress + '%';
             progressFill.textContent = progress + '%';
+            document.getElementById('progressBar').setAttribute('aria-valuenow', progress);
             progressMessage.textContent = message;
             updateElapsedTime();
+        }
+
+        // Estimated wait from the server (median of recent analyses x position); shown only when known
+        function updateEta(etaSec) {
+            const el = document.getElementById('progressEta');
+            if (typeof etaSec !== 'number') { el.textContent = ''; return; }
+            const m = Math.round(etaSec / 60);
+            el.textContent = m < 1 ? L('eta_lt1') : L('eta_min', {m: m});
+        }
+
+        // --- optional questions while waiting -------------------------------------------------
+        const infoForm = document.getElementById('infoForm');
+        const infoStatus = document.getElementById('infoStatus');
+        let infoSaved = false;
+        function infoAnswers() {
+            const out = {};
+            infoForm.querySelectorAll('select').forEach(s => { out[s.name] = s.value; });
+            return out;
+        }
+        function infoFilled() { return Object.values(infoAnswers()).some(v => v); }
+        async function saveInfo() {
+            if (infoSaved || !sessionId) return;
+            const body = Object.assign({session_id: sessionId}, infoAnswers());
+            try {
+                const r = await fetch('/api/participant-info', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                                                 body: JSON.stringify(body)});
+                if (!r.ok) throw new Error();
+                infoSaved = true;
+                infoStatus.textContent = L('info_saved');
+                infoForm.querySelectorAll('select, button').forEach(el => { el.disabled = true; });
+            } catch (_) { infoStatus.textContent = L('info_failed'); }
+        }
+        infoForm.addEventListener('submit', e => { e.preventDefault(); saveInfo(); });
+
+        // --- Europass headings not in English ---------------------------------------------------
+        const langPanel = document.getElementById('langPanel');
+        document.getElementById('langRetry').addEventListener('click', () => {
+            langPanel.style.display = 'none';
+            const box = document.getElementById('cvUrl');
+            box.value = '';
+            box.focus();
+            box.scrollIntoView({behavior: 'smooth', block: 'center'});
+        });
+        function showLanguagePanel() {
+            progressContainer.classList.remove('active');
+            successMessage.classList.remove('active');
+            langPanel.style.display = 'block';
+            langPanel.setAttribute('tabindex', '-1');
+            langPanel.focus();
+            langPanel.scrollIntoView({behavior: 'smooth', block: 'start'});
         }
 
         function updateElapsedTime() {
@@ -408,9 +685,9 @@
             
             let timeText = '';
             if (minutes > 0) {
-                timeText = `Elapsed time: ${minutes} minutes ${seconds} seconds`;
+                timeText = L('elapsed_ms', {m: minutes, s: seconds});
             } else {
-                timeText = `Elapsed time: ${seconds} seconds`;
+                timeText = L('elapsed_s', {s: seconds});
             }
             
             progressTime.textContent = timeText;
@@ -448,8 +725,8 @@
                     timeInterval = null;
                 }
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = 'Analyze';
-                showError('The analysis took too long (60 minutes). Please refresh the page and try again, or contact the system administrator.');
+                submitBtn.innerHTML = L('analyze');
+                showError(L('too_long'));
                 progressContainer.classList.remove('active');
                 return;
             }
@@ -463,6 +740,17 @@
                 })
                 .then(data => {
                     updateProgress(data.progress, data.message);
+                    updateEta(data.eta_sec);
+
+                    if (data.status === 'rejected') {
+                        if (statusInterval) { clearInterval(statusInterval); statusInterval = null; }
+                        if (timeInterval) { clearInterval(timeInterval); timeInterval = null; }
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = L('analyze');
+                        if (infoFilled()) saveInfo();
+                        showLanguagePanel();
+                        return;
+                    }
 
                     if (data.status === 'completed') {
                         // Clear the intervals and set them to null (so they do not restart)
@@ -480,22 +768,26 @@
                         const minutes = Math.floor(elapsed / 60);
                         const seconds = elapsed % 60;
                         const timeText = minutes > 0 
-                            ? `${minutes} minutes ${seconds} seconds`
-                            : `${seconds} seconds`;
+                            ? L('dur_ms', {m: minutes, s: seconds})
+                            : L('dur_s', {s: seconds});
                         
                         submitBtn.disabled = false;
-                        submitBtn.innerHTML = 'Analyze';
-                        showSuccess(`Analysis completed! (${timeText}) Loading the results...`);
+                        submitBtn.innerHTML = L('analyze');
+                        showSuccess(L('done', {time: timeText}));
                         
                         // Send a notification
                         showNotification(
-                            'CV analysis completed! 🎉',
-                            `The analysis completed in ${timeText}. Click to see the results.`
+                            L('notif_done_title'),
+                            L('notif_done_body', {time: timeText})
                         );
                         
-                        setTimeout(() => {
-                            window.location.href = `/results/${sessionId}`;
-                        }, 1500);
+                        // Answers chosen but not saved yet are saved before leaving the page
+                        const go = () => { window.location.href = `/results/${sessionId}`; };
+                        if (!infoSaved && infoFilled()) {
+                            saveInfo().finally(() => setTimeout(go, 800));
+                        } else {
+                            setTimeout(go, 1500);
+                        }
                     } else if (data.status === 'error') {
                         // Clear the intervals and set them to null (so they do not restart)
                         if (statusInterval) {
@@ -507,16 +799,16 @@
                             timeInterval = null;
                         }
                         submitBtn.disabled = false;
-                        submitBtn.innerHTML = 'Analyze';
-                        showError(data.message || 'An error occurred. Please try again.');
+                        submitBtn.innerHTML = L('analyze');
+                        showError(data.message || L('generic_error'));
                         progressContainer.classList.remove('active');
                         // Also show the short survey on error (problem report)
                         showSurvey(document.getElementById('survey'), sessionId, 'error');
                         
                         // Error notification
                         showNotification(
-                            'CV analysis error ❌',
-                            data.message || 'An error occurred. Please try again.'
+                            L('notif_err_title'),
+                            data.message || L('generic_error')
                         );
                     }
                     // If the status is still 'processing' or 'queued', continue
@@ -532,23 +824,33 @@
             e.preventDefault();
             
             const cvUrl = document.getElementById('cvUrl').value.trim();
-            
-            if (!cvUrl) {
-                showError('Please enter a CV link');
+            const geri = geriDonen();
+            const eskiCvIle = geri && kodDogrulandi && cvModu() === 'reuse';
+
+            if (geri && !kodDogrulandi) {
+                showError(L('err_code'));
+                return;
+            }
+            if (!eskiCvIle && !cvUrl) {
+                showError(L('err_link'));
                 return;
             }
             if (!document.getElementById('consent').checked) {
-                showError('Please accept the information notice to continue.');
+                showError(L('err_consent'));
+                return;
+            }
+            if (!geri && !document.getElementById('adult').checked) {
+                showError(L('err_adult'));
                 return;
             }
             document.getElementById('survey').innerHTML = '';
 
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="loading-spinner"></span>Sending...';
+            submitBtn.innerHTML = '<span class="loading-spinner"></span>' + L('sending_btn');
             errorMessage.classList.remove('active');
             successMessage.classList.remove('active');
             progressContainer.classList.add('active');
-            updateProgress(0, 'Sending the request...');
+            updateProgress(0, eskiCvIle ? L('sending_prev') : L('sending'));
 
             try {
                 const response = await fetch('/submit', {
@@ -556,7 +858,16 @@
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ cv_url: cvUrl, consent: document.getElementById('consent').checked })
+                    body: JSON.stringify({
+                        cv_url: eskiCvIle ? '' : cvUrl,
+                        cv_mode: geri ? cvModu() : '',
+                        consent: document.getElementById('consent').checked,
+                        adult: document.getElementById('adult').checked,
+                        age_band: document.getElementById('ageBand').value,
+                        gender: document.getElementById('gender').value,
+                        returning: document.querySelector('input[name="returning"]:checked').value,
+                        participant_code: geri ? kodKutusu.value : '',
+                    })
                 });
 
                 const data = await response.json();
@@ -564,7 +875,12 @@
                 if (response.ok) {
                     sessionId = data.session_id;
                     startTime = Date.now(); // Record the start time
-                    showSuccess('CV analysis started! Running in the background...');
+                    showSuccess(L('started'));
+                    langPanel.style.display = 'none';
+                    infoSaved = false;
+                    infoStatus.textContent = '';
+                    infoForm.querySelectorAll('select, button').forEach(el => { el.disabled = false; });
+                    infoForm.style.display = data.ask_info ? 'block' : 'none';
                     
                     // Ask for notification permission
                     requestNotificationPermission();
@@ -579,17 +895,17 @@
                     
                     // Start notification
                     showNotification(
-                        'CV analysis started 🚀',
-                        'The analysis is running in the background. You will be notified when it completes.'
+                        L('notif_start_title'),
+                        L('notif_start_body')
                     );
                 } else {
-                    throw new Error(data.error || 'An error occurred');
+                    throw new Error(data.error || L('generic_error'));
                 }
             } catch (error) {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = 'Analyze';
+                submitBtn.innerHTML = L('analyze');
                 progressContainer.classList.remove('active');
-                showError(error.message || 'An error occurred. Please try again.');
+                showError(error.message || L('generic_error'));
             }
         });
     </script>

@@ -1,0 +1,10 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül F — Mektup–ilan uyumu L (makalede var, web'de yok)
+
+**Hipotezler.** H-F1 (yüksek/orta düzey mektupta konu ayrımı AUC > 0,7 / > 0,6): *destekleniyor* — yüksek düzeyde
+{{F_auc_yuksek}}. H-F2 (kalıp mektup ayrım yapmaz, AUC ≈ 0,5): *destekleniyor* — {{F_auc_genel}}; kalıp mektupta ortalama
+L {{F_L_genel}}, ilgisiz mektupta {{F_L_ilgisiz}} (kalıp mektup L'yi şişiriyor).
+
+**v3_L − v3_noL (nDCG@10).** Yüksek düzey {{F_fark_yuksek}}, kalıp {{F_fark_genel}}, ilgisiz {{F_fark_ilgisiz}}.
+
+**Sınır.** Sentetik mektuplar konuyu adıyla anıyor → AUC iyimser. **Dosyalar.** `L_*.csv`.

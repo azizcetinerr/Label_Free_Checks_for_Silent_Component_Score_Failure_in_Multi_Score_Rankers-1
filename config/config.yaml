@@ -6,6 +6,7 @@ data_sources:
     list_url: "https://youth.europa.eu/go-abroad/volunteering/opportunities_en"
     base_url: "https://youth.europa.eu"
     api_url: "https://youth.europa.eu/api/rest/eyp/v1/search_en"  # ⚡ API endpoint - much faster
+    details_from_api: true   # listing details in bulk from the search API; false = one HTML page per listing (old way)
     use_api: true  # Enable API usage (instead of Selenium)
     output_file: "data/raw/listing_links.txt"
   
@@ -92,11 +93,30 @@ fairness:
   bonus_keywords: ["culture", "art", "heritage", "diversity"]
   bonus_score: 5.0
 
-# Diversity-Aware Ranking (MMR) Settings
+# Corrected ranker used by the web interface (paper v3 without the letter score L = F_v3_noL).
+# Values are those of experiments/config_v3.yaml and experiments/out/sanity_esco.json; do not tune them.
+# src/scoring/v3_ranker.py; tests/test_v3_parity.py checks the port against experiments/core.py.
+ranker_v3:
+  encoder: sentence-transformers/paraphrase-multilingual-mpnet-base-v2
+  tau_low: 0.16540074348449707
+  tau_high: 0.7833597660064697
+  shrinkage_k: 5
+  min_paragraph_chars: 20
+  nli_model: cross-encoder/nli-distilroberta-base
+  nli_hypothesis: "I have the skill of {skill}."
+  weights: {M: 0.5, E: 0.2}
+  normalization: rank
+  mmr_k: 20
+  mmr_lambda: 0.7
+  chunk_tokens: 120
+  chunk_overlap: 20
+  batch_size: 64
+
+# Diversity-Aware Ranking (MMR) Settings (old pipeline only; the web interface uses ranker_v3 above)
 diversity_aware_ranking:
   enabled: true  # Enable the MMR algorithm
   top_k: 20  # Number of projects selected with MMR (top-K) - increased: 10 -> 20 (to increase RC)
-  lambda: 0.2  # Relevance weight (0.0-1.0), 0.2 = 20% relevance, 80% diversity (lowered to increase the Diversity Score: 0.3 -> 0.2)
+  lambda: 0.7  # Relevance weight (0.0-1.0): 0.7 = 70% relevance, 30% diversity (main lambda of the corrected ranker, experiments/config_v3.yaml; 0.2 let low-relevance listings into the top 10)
 
 # Performance Metrics Settings
 performance_metrics:

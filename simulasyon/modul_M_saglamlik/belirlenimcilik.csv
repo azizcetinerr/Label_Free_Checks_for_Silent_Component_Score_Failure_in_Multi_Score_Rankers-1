@@ -1,0 +1,14 @@
+karsilastirma,n,ayni_sira,jaccard10,max_fark_E,max_fark_M
+cpu_1 vs cpu_2,20,1.0,1.0,0.0,0.0
+cpu_1 vs onbellekli_ana,20,,,6e-06,1e-06
+cpu_2 vs onbellekli_ana,20,,,6e-06,1e-06
+mps_1 vs cpu_1,20,0.15,1.0,6e-06,1e-06
+mps_1 vs mps_2,20,1.0,1.0,0.0,0.0
+mps_1 vs onbellekli_ana,20,,,2e-06,0.0
+mps_2 vs onbellekli_ana,20,,,2e-06,0.0
+thr1 vs onbellekli_ana,20,,,6e-06,1e-06
+thr1 vs thr2,20,1.0,1.0,0.0,0.0
+thr1 vs thr4,20,1.0,1.0,0.0,0.0
+thr2 vs onbellekli_ana,20,,,6e-06,1e-06
+thr4 vs cpu_1,20,1.0,1.0,0.0,0.0
+thr4 vs onbellekli_ana,20,,,6e-06,1e-06

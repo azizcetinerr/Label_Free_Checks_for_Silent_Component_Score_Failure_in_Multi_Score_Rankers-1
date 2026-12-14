@@ -1,0 +1,54 @@
+{
+  "tohum": 3,
+  "tur": "saf",
+  "yari": "B",
+  "n_ilan": 1000,
+  "n_kisi": 500,
+  "cv_dil": {
+    "en": 232,
+    "tr_icerik": 123,
+    "tr_tam": 45,
+    "de": 42,
+    "es": 35,
+    "karisik_baslik": 23
+  },
+  "ilan_dili": {
+    "es": 61,
+    "fr": 57,
+    "en": 817,
+    "de": 65
+  },
+  "ilan_konu": {
+    "sprt": 48,
+    "citzn": 91,
+    "edu": 187,
+    "migr": 29,
+    "health": 86,
+    "socl": 143,
+    "cult": 181,
+    "discr": 58,
+    "natr": 128,
+    "job": 49
+  },
+  "rel_dagilimi": {
+    "0": 449026,
+    "1": 31932,
+    "2": 8867,
+    "3": 10175
+  },
+  "rel_beceri_dagilimi": {
+    "0": 382291,
+    "1": 73430,
+    "2": 20773,
+    "3": 23506
+  },
+  "ihlal_orani": 0.56621,
+  "ihlal_turleri": {
+    "yas": 73972,
+    "son_basvuru": 94000,
+    "dil": 127302,
+    "ehliyet": 24255,
+    "tarih": 53435,
+    "ikamet": 26000
+  }
+}

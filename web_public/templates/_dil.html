@@ -1,0 +1,12 @@
+{# Her sayfanın <head> kısmına: dil sözlüğü (JS) + dil düğmesinin stili #}
+<script>
+    window.T = {{ js_metin|tojson }};
+    // L('anahtar', {ad: değer}) → seçili dildeki metin; {ad} yer tutucuları doldurulur
+    window.L = (k, v) => (window.T[k] || k).replace(/\{(\w+)\}/g, (_, n) => (v && v[n] !== undefined) ? v[n] : '');
+</script>
+<style>
+    .dil-sec { position: absolute; top: 14px; right: 18px; font-size: .9em; font-weight: 600; color: #5145cd;
+               text-decoration: none; border: 1.5px solid #d9dcf7; border-radius: 999px; padding: 4px 12px; background: #fff; }
+    .dil-sec:hover { background: #eef0fd; }
+    .container { position: relative; }
+</style>

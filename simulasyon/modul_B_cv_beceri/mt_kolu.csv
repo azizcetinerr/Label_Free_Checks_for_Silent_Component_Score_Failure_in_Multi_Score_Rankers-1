@@ -1,0 +1,8 @@
+satir,n,ndcg_b,n_cv_beceri,sifir_beceri,duy_acik,duy_ortuk,jaccard10_en,ga_alt,ga_ust
+en,40,0.3069,7.225,0.0,0.4185,0.0071,1.0,,
+tr_icerik,40,0.0886,0.4,0.6,0.0339,0.0,0.0391,,
+tr_mt,40,0.2468,7.1,0.0,0.3408,0.0071,0.3656,,
+fark_mt_tr_ndcg_b,40,0.1582,,,,,,0.0909,0.2255
+fark_mt_tr_duy_acik,40,,,,0.3069,,,0.2371,0.3778
+fark_en_mt_ndcg_b,40,0.0601,,,,,,0.0168,0.1014
+fark_en_mt_duy_acik,40,,,,0.0776,,,0.0419,0.117

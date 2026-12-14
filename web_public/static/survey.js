@@ -1,14 +1,9 @@
 /* Short end-of-session survey: "Did you like it?" + "Did you have any problems?"
    Usage: showSurvey(document.getElementById('survey'), sessionId, 'result' | 'error') */
 (function () {
-  const PROBLEMS = [
-    ['slow', 'The analysis took too long'],
-    ['error', 'I got an error / the analysis did not complete'],
-    ['irrelevant', 'The recommended projects were irrelevant to my profile'],
-    ['interface', 'I found the interface hard to understand'],
-    ['cv_link', 'Problem finding/entering the Europass CV link'],
-    ['other', 'Other'],
-  ];
+  // Metinler sayfadaki dil sözlüğünden (templates/_dil.html → window.L) gelir
+  const L = window.L || (k => k);
+  const PROBLEMS = ['slow', 'error', 'irrelevant', 'interface', 'cv_link', 'other'].map(k => [k, L('sv_p_' + k)]);
 
   const css = `
   .survey-card{background:#fff;border:2px solid #e6e3f7;border-radius:14px;padding:22px;margin-top:24px;text-align:left}
@@ -33,28 +28,34 @@
 
   window.showSurvey = function (container, sessionId, page) {
     if (!container || !sessionId) return;
-    const status = { liked: null, had_problem: null };
+    const status = { liked: null, had_problem: null, process: null };
     container.innerHTML = `
       <div class="survey-card">
-        <h3>📝 Quick feedback (10 seconds)</h3>
-        <div class="survey-sub">Your answers are recorded anonymously and used in our research only as aggregate numbers.</div>
-        <div class="survey-question">1. Did you like the system?</div>
+        <h3>${L('sv_title')}</h3>
+        <div class="survey-sub">${L('sv_sub')}</div>
+        <div class="survey-question">${L('sv_q1')}</div>
         <div class="survey-options" data-question="liked">
-          <button type="button" class="survey-btn" data-value="true">👍 Yes, I liked it</button>
-          <button type="button" class="survey-btn" data-value="false">👎 No</button>
+          <button type="button" class="survey-btn" data-value="true">${L('sv_liked')}</button>
+          <button type="button" class="survey-btn" data-value="false">${L('sv_no')}</button>
         </div>
-        <div class="survey-question">2. Did you have any problems while using it?</div>
+        <div class="survey-question">${L('sv_q2')}</div>
         <div class="survey-options" data-question="had_problem">
-          <button type="button" class="survey-btn" data-value="false">✅ No, it worked fine</button>
-          <button type="button" class="survey-btn" data-value="true">⚠️ Yes, I had a problem</button>
+          <button type="button" class="survey-btn" data-value="false">${L('sv_no_problem')}</button>
+          <button type="button" class="survey-btn" data-value="true">${L('sv_had_problem')}</button>
         </div>
         <div class="survey-problems">
-          <div style="font-size:.9em;color:#666;margin-bottom:4px">What kind of problem? (you can select more than one)</div>
+          <div style="font-size:.9em;color:#666;margin-bottom:4px">${L('sv_kind')}</div>
           ${PROBLEMS.map(([k, t]) => `<label><input type="checkbox" value="${k}"> ${t}</label>`).join('')}
         </div>
-        <div class="survey-question" style="font-weight:400;color:#555">Anything you want to add (optional)</div>
-        <textarea maxlength="1000" placeholder="Suggestions, problem details, etc. Please do not write personal information."></textarea>
-        <button type="button" class="survey-submit" disabled>Submit</button>
+        <div class="survey-question">${L('sv_q3')}</div>
+        <div class="survey-options" data-question="process">
+          <button type="button" class="survey-btn" data-value="positive">${L('sv_pos')}</button>
+          <button type="button" class="survey-btn" data-value="neutral">${L('sv_neutral')}</button>
+          <button type="button" class="survey-btn" data-value="negative">${L('sv_neg')}</button>
+        </div>
+        <div class="survey-question" style="font-weight:400;color:#555">${L('sv_add')}</div>
+        <textarea maxlength="1000" placeholder="${L('sv_placeholder')}"></textarea>
+        <button type="button" class="survey-submit" disabled>${L('sv_submit')}</button>
         <div class="survey-status"></div>
       </div>`;
 
@@ -77,15 +78,16 @@
         if (!btn) return;
         group.querySelectorAll('.survey-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
-        status[group.dataset.question] = btn.dataset.value === 'true';
+        const q = group.dataset.question;
+        status[q] = q === 'process' ? btn.dataset.value : btn.dataset.value === 'true';
         problemBox.style.display = status.had_problem ? 'block' : 'none';
-        submitBtn.disabled = status.liked === null && status.had_problem === null;
+        submitBtn.disabled = status.liked === null && status.had_problem === null && status.process === null;
       });
     });
 
     submitBtn.addEventListener('click', async () => {
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending...';
+      submitBtn.textContent = L('sending_btn');
       const problem_types = Array.from(problemBox.querySelectorAll('input:checked')).map(i => i.value);
       try {
         const r = await fetch('/survey', {
@@ -95,20 +97,21 @@
             session_id: sessionId,
             liked: status.liked,
             had_problem: status.had_problem,
+            process: status.process,
             problem_types: status.had_problem ? problem_types : [],
             comment: container.querySelector('textarea').value,
             page: page,
           }),
         });
         const d = await r.json();
-        if (!r.ok || !d.success) throw new Error(d.error || 'Could not be sent');
+        if (!r.ok || !d.success) throw new Error(d.error || L('generic_error'));
         container.querySelector('.survey-card').innerHTML =
-          '<div class="survey-thanks">🙏 Thank you! Your feedback has been saved.</div>';
+          `<div class="survey-thanks">${L('sv_thanks')}</div>`;
       } catch (err) {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Try again';
+        submitBtn.textContent = L('sv_retry');
         statusText.style.color = '#c33';
-        statusText.textContent = 'Could not be sent: ' + err.message;
+        statusText.textContent = L('sv_failed') + err.message;
       }
     });
   };

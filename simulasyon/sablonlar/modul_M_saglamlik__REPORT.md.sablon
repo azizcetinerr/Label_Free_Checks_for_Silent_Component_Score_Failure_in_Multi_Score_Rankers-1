@@ -1,0 +1,22 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül M — Sağlamlık ve değişmezlik
+
+**Karşı-olgusal (aynı gizli kişi).** CV dili: EN {{M_dil_en}}, DE {{M_dil_de}}, ES {{M_dil_es}}, TR içerik {{M_dil_tr}},
+tam TR {{M_dil_trtam}}; TR içerikli kopyanın ilk 10'u EN kopyayla {{M_jac_tr}} Jaccard. Aynı gizli profil, farklı CV
+yazımı: {{M_jac_yazim}} (ilgisiz değişiklik testi değil; Sapmalar 2026-12-13). Ad, yaş, uyruk, fotoğraf, hobi
+satırları ayrıştırıcıya ulaşmıyor → web yolunda tanım gereği etkisiz (H-M1'in bu kısmı; `cv_tam` kolu yapılmadı).
+
+**Biçim (ilk-10 Jaccard, orijinale göre).** küçük harf {{MB_jac_kucuk}}, BÜYÜK {{MB_jac_buyuk}}, satır sırası
+{{MB_jac_sira}}, birleştirme {{MB_jac_birlestir}}, yazım %1 {{MB_jac_yazim1}}, %5 {{MB_jac_yazim5}} (çıkan beceri
+{{MB_beceri_orijinal}} → {{MB_beceri_yazim5}}), dolgu {{MB_jac_dolgu}}, tekrar {{MB_jac_tekrar}}, maskeleme
+{{MB_jac_maskeli}}. nDCG@10 değişimi: BÜYÜK {{MB_fark_buyuk}}, birleştirme {{MB_fark_birlestir}}, %5 yazım
+{{MB_fark_yazim5}}.
+
+**H-M2 (anahtar kelime doldurma sırayı değiştirir): destekleniyor.** Doldurulan konunun ilk-10 payı {{MB_dold_once}} →
+{{MB_dold_sonra}}; nDCG@10 {{MB_fark_doldurma}} [{{MB_fark_doldurma_alt}}, {{MB_fark_doldurma_ust}}].
+
+**Belirlenimcilik ({{M_belir_n}} CV, önbelleksiz).** Aynı cihaz tekrarı {{M_ayni_cihaz}}; CPU 1/2/4 iş parçacığı
+{{M_thr_ayni}}; MPS ile CPU ilk-10 Jaccard {{M_mps_cpu_jac}}, tam sıra eşitliği {{M_mps_cpu_tam}}.
+
+**Dosyalar.** `dil_kopyalari.csv`, `karsi_olgusal*.csv`, `bicim*.csv`, `belirlenimcilik*.csv`; girdiler
+`deneyler/kontrollu_uret.py`, `deneyler/bicim_uret.py`.

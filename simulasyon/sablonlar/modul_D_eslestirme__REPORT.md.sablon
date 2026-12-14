@@ -1,0 +1,27 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül D — Eşleştirme (ve G — füzyon, büzülme, MMR)
+
+**Ölçülen.** Saf dünyada sistemlerin nDCG@10'u (beceri temelli uygunluk), ablasyon, MMR eğrisi; kontrollü kopyalar
+(doz, yazılış modu, yüzey biçimi); ekilmiş gerçek dünya (gerçek ilanlar + kişiye yazılmış 5 ilan).
+
+**Hipotezler.** H-D1 (EN CV'de v3 > rastgele, popülerlik, BM25, TF-IDF; < orakl): *kısmen* — rastgele ve popülerlik
+için destekleniyor ({{D_karar_pop_en}}/10 hücre), BM25 ve TF-IDF için desteklenmiyor (BM25'i geçtiği hücre
+{{D_karar_bm25_en}}/10). H-D2: planlanan biçimiyle sınanmadı (Sapmalar); kontrollü kopyalarda beceri sayısıyla genel artış
+var, tekdüze değil (1: {{D_doz1}}, 2: {{D_doz2}}, 6: {{D_doz6}}). H-D3 (etiket > eş anlamlı > üst/alt > yazım hatası): *kısmen* —
+etiket {{D_bicim_etiket}}, eş anlamlı {{D_bicim_es}}, yazım hatası {{D_bicim_yazim}}, üst kavram {{D_bicim_ust}}
+(yazım hatası üst kavramdan iyi). H-G1 (MMR nDCG@10'u en fazla 0,02 düşürür): *desteklenmiyor* — EN CV'de
+{{G_mmr10}} → {{G_mmr07}}.
+
+**Ablasyon (10 koşu).** yalnız M {{G_abl_M}}, + E {{G_abl_ME}}, + MMR (web) {{G_abl_v3}}; yalnız E {{G_abl_E}};
+k = 0 {{G_abl_k0}}, k = 10 {{G_abl_k10}}; z-skor {{G_abl_zskor}}.
+
+**Keşif (ön-kayıtta yok).** BM25 yalnız CV ile: {{D_bm25}} (CV + mektup: {{D_bm25_mektup}}). EN CV'de v3 − BM25
+{{D_fark_en_A}} [{{D_fark_en_A_alt}}, {{D_fark_en_A_ust}}]; etiket payı düşükken {{D_fark_etiket_dusuk_A}}, yüksekken
+{{D_fark_etiket_yuksek_A}}. TR içerikte fark {{D_fark_tr_A}}.
+
+**Ekilmiş dünya (EN CV, n = {{EK_n_en}}).** Kapsaması 1,0 olan ekilen ilanın 909 ilan içindeki medyan sırası: v3
+{{EK_v3_med}}, yalnız M {{EK_M_med}}, BM25 {{EK_bm25_med}}, rastgele {{EK_rast_med}}; ilk 10'a girme oranı v3
+{{EK_v3_ilk10}}, BM25 {{EK_bm25_ilk10}}. Kapsaması 0,3 olanın medyan sırası (v3) {{EK_v3_med03}}. Ekilen ilanlar
+gerçek ilanlardan farklı şablonla yazıldığından BM25 lehine yanlı olabilir.
+
+**Dosyalar.** `D_*.csv`, `G_*.csv`, `kesif_*.csv`, `doz_yanit.csv`, `mod.csv`, `bicim.csv`, `ekilmis_*.csv`.

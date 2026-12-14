@@ -1,0 +1,7 @@
+deney,kopya,n,tau,rbo,jaccard10,ndcg_b_fark
+dil,dil=de,40,0.1776,0.2204,0.1645,-0.1284
+dil,dil=es,40,0.1502,0.1656,0.1168,-0.1772
+dil,dil=tr_icerik,40,0.0052,0.056,0.0391,-0.2183
+dil,dil=tr_tam,40,0.1779,0.0871,0.0544,-0.2223
+ilgisiz,ilgisiz=1,40,0.5199,0.5547,0.4531,0.0192
+ilgisiz,ilgisiz=2,40,0.5273,0.563,0.4804,-0.0012

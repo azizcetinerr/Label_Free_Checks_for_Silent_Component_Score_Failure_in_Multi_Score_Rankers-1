@@ -1,0 +1,207 @@
+# FAIR-PASS sentetik değerlendirme — özet rapor
+
+<!-- Bu dosya sablonlar/OZET_REPORT.md.sablon şablonundan üretilir. Sayılar rapor_sayilari.py kaydından gelir;
+     her sayıyı kaynağından yeniden hesaplayıp raporla karşılaştırmak için: python simulasyon/dogrula.py -->
+
+**Kapsam.** Doğru cevabı bilinen sentetik bir dünyada FAIR-PASS'in web sıralayıcısı (v3, mektup bileşeni L olmadan:
+`v3_noL`) ve bileşenleri ölçüldü. Üretim koduna dokunulmadı; sıralayıcı dışarıdan çağrıldı. Ana koşular 5 tohum × 2
+şablon yarısıyla (A/B) yapıldı: her koşuda 1000 ilan ve 500 kişi. Ayrıştırma hatası olmayan {{n_kisi_degerlendirilen}}
+kişi değerlendirildi. Buna ek olarak {{n_kontrollu_temel}} kişiden türetilen {{n_kontrollu_kopya}} kontrollü CV kopyası
+kullanıldı. Uygunluğun doğru cevabı kural tabanlı üretildi (ESCO ve elle yazılmış şablonlar). Hiçbir doğru cevapta
+FAIR-PASS'in kullandığı modeller kullanılmadı (ANALIZ_PLANI.md §2–3).
+
+**Okurken.** Bütün sonuçlar *sentetik dünya ve simüle edilmiş kullanıcı modeli altındadır*. Mutlak değerler şablonlara
+bağlıdır; aynı dünya içindeki karşılaştırmalar daha anlamlıdır. Aksi yazmadıkça birincil metrik nDCG@10'dur: beceri
+temelli dereceli uygunluk (`rel_beceri`), ilk 10, ideal sıralama tüm listeden. Köşeli parantezler %95 bootstrap güven
+aralığıdır (2000 yeniden örnekleme).
+
+## 1. CV'nin hangi bölümleri sisteme hiç ulaşmıyor, bedeli ne?
+
+- Ayrıştırıcı yalnız dört bölümü okuyor: eğitim, iş deneyimi, beceriler (madde listesi), sertifikalar. Hakkımda, dil
+  becerileri, dijital beceriler, hobiler, ehliyet ve diğer bölümler hiç ulaşmıyor. Ulaşan karakter oranı gönüllülük deneyiminde
+  {{A_volun_ulasan}}, projelerde {{A_proj_ulasan}}.
+  (`modul_A_ayristirici/bolum_geri_kazanim.csv`)
+- Bunun sonucu: kişinin gerçekten sahip olduğu becerilerden metne ulaşanların oranı {{A_tum_beceri_ulasan}}. CV'de yalnızca
+  cümle içinde anlatılan (örtük) becerilerde bu oran {{A_ortuk_ulasan}}. Örtük beceri gönüllülük bölümünde anlatılmışsa
+  oran {{A_ortuk_volun_ulasan}}. (`beceri_kaybi.csv`)
+- Başlıkları tamamen Türkçe olan Europass CV'lerde ayrıştırma hatası oranı {{A_trtam_hata}} (n =
+  {{n_kisi_ayrisma_hatali_tr_tam}}). Web bu durumda kullanıcıyı uyarıyor; karışık başlıklı CV'lerde hata oranı
+  {{A_karisik_hata}}. (`baslik_alarmi.csv`)
+- **Bedel belirsiz ve şablona bağlı.** Tam CV metni verildiğinde (ayrıştırma kaybı yok) İngilizce CV'lerde nDCG@10
+  değişimi A yarısında {{A_bedel_en_A}} [{{A_bedel_en_A_alt}}, {{A_bedel_en_A_ust}}], B yarısında {{A_bedel_en_B}}
+  [{{A_bedel_en_B_alt}}, {{A_bedel_en_B_ust}}]. İşaret yarılar arasında ters dönüyor: tam metin hem kanıt hem gürültü
+  getiriyor. Karışık başlıklı CV'lerde kazanç iki yarıda da pozitif ({{A_bedel_kar_A}}, {{A_bedel_kar_B}}).
+  (`kayip_bedeli_ozet.csv`)
+
+## 2. Beceri çıkarımı dil ve bölüme göre ne kadar doğru?
+
+- **CV (SkillNER).** Kural tabanlı eşleştirmeyle (çıkan ifade, kavramın bir yüzey biçimine eşit ya da en az iki
+  kelimelik içerme) duyarlılık şöyle: beceriler listesinde açıkça yazılan kavramlarda İngilizce CV'de {{B_duy_en_acik}};
+  yalnızca cümle içinde anlatılanlarda {{B_duy_en_ortuk}}. Türkçe içerikli CV'lerde açık becerilerde {{B_duy_tr_acik}},
+  Almancada {{B_duy_de_acik}}, İspanyolcada {{B_duy_es_acik}}. Hiç beceri çıkmayan Türkçe içerikli CV
+  oranı {{B_sifir_tr}}. İngilizce CV'den çıkan ifadelerin medyanı {{B_medyan_en}}; bunlarda 87 kavramlık evrenin
+  dışında kalanların payı {{B_disi_en}} (ör. genel sözcükler). Evren içindekilerin kesinliği {{B_kes_en}}. (`modul_B_cv_beceri/`)
+  *Not:* eşleştirme kuralı katı; duyarlılık alt sınır olarak okunmalı.
+- **Makine çevirisi kolu** (olası iyileştirme; üretimde yok). Aynı {{B_mt_n}} kişinin Türkçe içerikli kopyasının
+  ayrıştırılmış metni satır satır `Helsinki-NLP/opus-mt-tr-en` ile İngilizceye çevrildi. nDCG@10: Türkçe
+  {{B_mt_ndcg_tr_icerik}}, çeviri {{B_mt_ndcg_tr_mt}}, İngilizce kopya {{B_mt_ndcg_en}}. Çevirinin Türkçeye göre farkı
+  {{B_mt_fark_mt_tr}} [{{B_mt_fark_mt_tr_alt}}, {{B_mt_fark_mt_tr_ust}}]; İngilizce kopyanın çeviriye göre farkı
+  {{B_mt_fark_en_mt}} [{{B_mt_fark_en_mt_alt}}, {{B_mt_fark_en_mt_ust}}]. Açık becerilerde duyarlılık
+  {{B_mt_duy_tr_icerik}} → {{B_mt_duy_tr_mt}} (İngilizce {{B_mt_duy_en}}); hiç beceri çıkmayan CV oranı
+  {{B_mt_sifir_tr_icerik}} → {{B_mt_sifir_tr_mt}}. Şablonlardaki Türkçe beceri adları İngilizce ESCO etiketinin elle yazılmış birebir
+  karşılığı olduğundan, çevirinin İngilizce etiketi geri bulması gerçek CV'lerden kolay olabilir: bu kazanç iyimser okunmalı.
+  (`modul_B_cv_beceri/mt_kolu.csv`)
+- **İlan.** İngilizce ilanlarda zorunlu becerilerin duyarlılığı {{C_duy_en}}. Fransızca ilanlarda {{C_duy_fr}},
+  Almanca ilanlarda {{C_duy_de}}. "İngilizce olmayan ilan yalnız İngilizce ilanlarda görülen becerileri tutar" süzgecinden
+  sonra beceri listesi boş kalan ilan oranı: Almanca {{C_bos_de}}, Fransızca {{C_bos_fr}}, İspanyolca {{C_bos_es}},
+  İngilizce {{C_bos_en}}. Bu ilanlar M ve E'de bilgi taşımıyor. (`modul_C_ilan_beceri/`)
+
+## 3. Uygun ilanlar ilk 10'a ne sıklıkla giriyor; hangi bileşen ne katıyor?
+
+| Sistem (A+B, 10 koşu) | nDCG@10 |
+|---|---|
+| rastgele | {{G_abl_rast}} |
+| popülerlik | {{G_abl_pop}} |
+| yalnız E (NLI kanıtı) | {{G_abl_E}} |
+| **v3_noL (web)** | **{{G_abl_v3}}** |
+| v3_noL, MMR'siz | {{G_abl_ME}} |
+| yalnız M | {{G_abl_M}} |
+| yoğun, yalnız CV (keşif) | {{D_yogun_cv}} |
+| BM25, yalnız CV | {{D_bm25}} |
+| TF-IDF, yalnız CV | {{D_tfidf}} |
+| orakl (`rel` ile) | {{G_abl_orakl}} |
+
+(`ozet/ablasyon.csv`, `modul_D_eslestirme/kesif_cv_yalniz.csv`, `kesif_yogun_ozet.csv`)
+
+- v3, rastgele ve popülerliği her İngilizce hücrede geçiyor (10 tohum×yarı hücresinden {{D_karar_pop_en}} hücrede;
+  `D_karar.csv`). Ama ön-kayıtlı karar kuralına göre BM25'ten iyi olduğu desteklenmiyor: İngilizce CV'lerde BM25'i
+  geçtiği hücre sayısı {{D_karar_bm25_en}}/10.
+- **Ablasyon.** Yalnız M {{G_abl_M}} → E füzyona girince {{G_abl_ME}} → MMR eklenince {{G_abl_v3}}. Bu dünyada NLI
+  kanıtı (E) ve çeşitlendirme (MMR) ilk-10 isabetini düşürüyor. Büzülme k'sı küçük etkili: k = 0 {{G_abl_k0}}, k = 10
+  {{G_abl_k10}}. z-skor füzyonu {{G_abl_zskor}}.
+- **MMR ödünleşimi** (İngilizce CV'ler): λ = 0,7'de nDCG@10 {{G_mmr07}}, ILD@10 {{G_ild07}}; MMR kapalıyken (λ = 1)
+  {{G_mmr10}} ve {{G_ild10}}. (`sekiller/sekil2_mmr.csv`)
+- **E neden yardım etmiyor?** Kişinin sahip olduğu ve olmadığı becerileri ayırmada E'nin AUC'si İngilizce CV'de açık
+  becerilerde {{E_auc_en_acik}} (M: {{M_auc_en_acik}}), yalnızca anlatılan becerilerde {{E_auc_en_ortuk}} (M:
+  {{M_auc_en_ortuk}}), Türkçe içerikte {{E_auc_tr_ortuk}}. "X'te deneyimim yok" diye olumsuzlanan becerilerin ortalama
+  E'si {{E_olumsuz}}, hiç geçmeyenlerinki {{E_yok}}. Abartılı iddia cümlesindeki becerinin E'si {{E_abarti}}, aynı
+  kişinin diğer gerçek becerilerininki {{E_abarti_diger}}. Yani E, olumsuzlamayı ayırt etmiyor ve abartıyı ödüllendiriyor.
+  (`modul_E_kanit/`, `sekiller/sekil3_kanit_auc.csv`)
+- **BM25 farkı şablona ne kadar bağlı? (keşif, ön-kayıtta yoktu).** İngilizce CV'lerde v3 − BM25 farkı A yarısında
+  {{D_fark_en_A}} [{{D_fark_en_A_alt}}, {{D_fark_en_A_ust}}], B yarısında {{D_fark_en_B}}. Becerilerin ESCO etiketiyle
+  yazılma payı arttıkça fark büyüyor (pay 0–0,2 iken {{D_fark_etiket_dusuk_A}}, 0,6–1 iken {{D_fark_etiket_yuksek_A}};
+  B: {{D_fark_etiket_dusuk_B}} → {{D_fark_etiket_yuksek_B}}). Ancak en düşük payda bile fark sürüyor. Türkçe içerikli
+  CV'lerde iki yöntem eşit: fark {{D_fark_tr_A}} [{{D_fark_tr_A_alt}}, {{D_fark_tr_A_ust}}]. Değerlendiricinin ilk
+  sürümünde BM25'e mektup da veriliyordu ({{D_bm25_mektup}}); adil kıyas için yalnız CV sürümü raporlandı.
+  (`kesif_ozet.csv`, `kesif_etiket_payi.csv`)
+- **Kontrollü kopyalar** (aynı kişi, yalnız CV yazımı değişiyor): beceri sayısıyla nDCG@10 genel olarak artıyor (1 beceri
+  {{D_doz1}}, 2 beceri {{D_doz2}}, 6 beceri {{D_doz6}}; 1'den 2'ye düşüş açıklanamadı, artış tekdüze değil).
+  Yalnız anlatılan beceriler {{D_mod_ortuk}}, yalnız listelenen {{D_mod_acik}}, ikisi birden {{D_mod_ikisi}}. Yazım
+  biçimi: ESCO etiketi {{D_bicim_etiket}}, eş anlamlı {{D_bicim_es}}, yazım hatalı {{D_bicim_yazim}}, üst kavram
+  {{D_bicim_ust}}. (`modul_D_eslestirme/doz_yanit.csv`, `mod.csv`, `bicim.csv`)
+- **Mektup (L).** Konuya uygun mektupta L, mektubun konusundaki ilanları AUC {{F_auc_yuksek}} ile ayırıyor ve v3_L,
+  v3_noL'den {{F_fark_yuksek}} daha iyi. Kalıp ("genel") mektupta AUC {{F_auc_genel}}, fark {{F_fark_genel}}; ilgisiz
+  mektupta fark {{F_fark_ilgisiz}}. Sentetik mektuplar konuyu adıyla andığından bu sonuç iyimser. (`modul_F_mektup/`)
+
+## 4. İlan sahibinin istekleri ihlal ediliyor mu, kimler için?
+
+- Sistem istekleri görmüyor. İlk 10'da en az bir isteği ihlal eden ilan oranı {{I_ihlal_A}} (B: {{I_ihlal_B}}).
+  Bu, kişinin tüm havuzdaki taban oranına ({{I_taban_A}}) eşit. Gruplara göre: 31 yaş ve üstü {{I_ihlal_yas}}, İngilizcesi
+  B1 altı {{I_ihlal_b1}}, ESC'ye uygun olmayan ülkede yaşayan {{I_ihlal_esc}}. (`modul_I_kisitlar/ihlal_grup_ozet.csv`)
+- **Gerçekçi filtre** (yalnız web'in kişiden sorduğu bilgiler + ilan metninden kural tabanlı çıkarılan istekler; üretim
+  kodu değişmeden, ayrı kol): ihlal@10 {{I_filtre_ihlal}} düzeyine iniyor. Tam uygunlukla nDCG@10 (`rel`) {{I_v3_ndcg}} →
+  {{I_filtre_ndcg}}; bütün kısıtları bilen üst sınır {{I_ust_ndcg}}. (`filtre_kollari.csv`)
+- Gerçek anlık görüntüde ({{I_gercek_n}} ilan) istekler metinde seyrek ve kural tabanlı çıkarıcının bulduğu kadarıyla
+  şöyle: yaş {{I_gercek_yas}}, dil düzeyi {{I_gercek_dil}}, ehliyet {{I_gercek_ehliyet}}; yapılandırılmış son başvuru
+  tarihi {{I_gercek_sb}}. Çıkarıcının gerçek ilandaki doğruluğu ölçülmedi; 50 ilanlık elle doğrulama tablosu
+  hazır (`dogrulama_50.csv`, doldurulmadı).
+
+## 5. Simüle kullanıcı memnuniyeti, ağırlık duyarlılığı, güç analizi
+
+*Simüle edilmiş kullanıcı modeli altında* (ANALIZ_PLANI §5 K; fayda ağırlıkları W1 = 0,4/0,3/0,2/0,1):
+
+| Sistem | ilk-10 fayda | memnuniyet (1–5) |
+|---|---|---|
+| rastgele | {{K_rast_fayda}} | {{K_rast_puan}} |
+| v3_noL | {{K_v3_fayda}} | {{K_v3_puan}} |
+| BM25 | {{K_bm25_fayda}} | {{K_bm25_puan}} |
+| orakl | {{K_orakl_fayda}} | — |
+
+(`modul_K_memnuniyet/ozet.csv`) v3_noL'de boş geçen oturum oranı {{K_v3_bos}}: ilk 30'da kabul edilebilir ilan yok.
+200 rastgele ağırlık setinde v3_noL'nin ilk-10 faydası ortalama {{K_duy_v3}} (5.–95. yüzdelik ortalaması {{K_duy_v3_p05}}–{{K_duy_v3_p95}});
+BM25 {{K_duy_bm25}}. (`duyarlilik.csv`)
+
+**Geri bildirimli B sıralayıcısı** (A/B, kullanıcılar arası öğrenme, w = 0,3, dinamik havuz): B kolunun ilk-10 faydası
+{{J_B_fayda}}, A kolunun {{J_A_fayda}} (B yarısı: {{J_B_fayda_Byari}} ve {{J_A_fayda_Byari}}); memnuniyet {{J_B_puan}} ve
+{{J_A_puan}}. %20 rastgele oy veren kullanıcıda B {{J_B_r20}}; tek ilana 50 sahte 👍 verilen spam koşulunda {{J_B_spam}};
+"diğer kullanıcılara göre sırala" düğmesi (w = 1) {{J_B_dugme}}. Yeni giren ilanların ilk 10'daki payı A'da
+{{J_yeni_A}}, düğmede {{J_yeni_dugme}}: soğuk başlangıç bedeli. (`modul_J_geri_bildirim/ozet.csv`)
+
+**Güç analizi** (bu farkı web çalışmasında görmek için; Mann–Whitney, α = 0,05): kol başına 100 katılımcıyla
+memnuniyet puanında güç {{J_guc_puan_100}}, 300'le {{J_guc_puan_300}}. İlk-10 faydası gözlenebilseydi 100'le
+{{J_guc_fayda_100}}, 200'le {{J_guc_fayda_200}} olurdu. **100+ katılımcı hedefi, 1–5 memnuniyet puanıyla bu büyüklükteki
+bir A/B farkını göstermeye yetmez**; birincil sonuç olarak davranışsal ölçüler (👍 oranı, açma) daha güçlüdür.
+(`guc_analizi.csv`)
+
+## 6. Adalet
+
+- **Kullanıcılar.** Türkçe içerikli CV'lerde nDCG@10 {{L_tr_ndcg}}, İngilizce CV'lerde {{L_en_ndcg}}. Az (≤ 2) açık
+  becerili CV'lerde {{L_az_ndcg}}, çok (≥ 5) becerililerde {{L_cok_ndcg}}. ESC'ye uygun olmayan ikamet {{L_esc_ndcg}}
+  (beceri temelli uygunluk ikameti bilmez; bu grup için asıl sorun §4'teki ihlaldir). (`modul_L_adalet/kullanici.csv`)
+- **İlanlar.** İlk-10 görünürlüğünün Gini'si v3'te {{L_gini_v3}}, orakl sıralamada {{L_gini_orakl}}. Hiçbir kullanıcının ilk 10'unda
+  görünmeyen ilan oranı {{L_gorunmez_v3}} (orakl: {{L_gorunmez_orakl}}). Liyakate göre görünürlük
+  (görünürlük payı / orakl payı; 1 = adil): İngilizce ilan {{L_liyakat_en}}, Almanca {{L_liyakat_de}}, İspanyolca
+  {{L_liyakat_es}}, Fransızca {{L_liyakat_fr}}; en kısa çeyrek {{L_liyakat_Q1}}, en uzun çeyrek {{L_liyakat_Q4}}.
+  (`exposure_ozet.csv`, `ilan_grup_exposure.csv`)
+- **Web katmanı.** İngilizce olmayan CV'de dil önceliği, CV dilindeki ilanların ilk-10 payını {{H_icerik_v3}} düzeyinden
+  {{H_icerik_dil}} düzeyine çıkarıyor; beceri temelli nDCG@10'u {{H_ndcg_fark_dil}} değiştiriyor (bu ölçü dil tercihini
+  bilmez). CV dili algılayıcısı yanlış dil oranı: karışık başlıklı İngilizce CV'lerde {{H_karisik_yanlis}}, Almanca
+  CV'lerde {{H_de_yanlis}}. (`modul_H_web/`)
+
+## 7. Sağlamlık ve belirlenimcilik
+
+- **Aynı kişi, farklı CV dili** (kontrollü kopyalar): İngilizce {{M_dil_en}}, Almanca {{M_dil_de}}, İspanyolca
+  {{M_dil_es}}, Türkçe içerik {{M_dil_tr}}, tam Türkçe {{M_dil_trtam}} (ayrıştırma hatası). Türkçe içerikli kopyanın
+  ilk 10'u İngilizce kopyayla ortalama yalnız {{M_jac_tr}} Jaccard örtüşüyor. (`modul_M_saglamlik/dil_kopyalari.csv`,
+  `karsi_olgusal.csv`)
+- **Aynı gizli profil, farklı CV yazımı:** ilk-10 Jaccard {{M_jac_yazim}}. Bu kol "ilgisiz değişiklik" testi değildir:
+  örtük becerilerin hangi bölüme yazıldığı da değişiyor (ANALIZ_PLANI Sapmalar 2026-12-13). Ad, yaş, uyruk, hobi gibi
+  alanlar ayrıştırıcıya hiç ulaşmadığından sıralama bunlara tanım gereği duyarsız.
+- **Biçim** (aynı ayrıştırılmış metne dönüşüm; dil=en kopyaları, 40 kişi): ilk-10 Jaccard küçük harfe çevirmede
+  {{MB_jac_kucuk}}, BÜYÜK harfte {{MB_jac_buyuk}}, satır sırasını ters çevirmede {{MB_jac_sira}}, satırları tek satıra
+  birleştirmede {{MB_jac_birlestir}}, %1 / %5 yazım hatasında {{MB_jac_yazim1}} / {{MB_jac_yazim5}}, konu dışı uzun
+  satır eklemede {{MB_jac_dolgu}}, her satırı üç kez yazmada {{MB_jac_tekrar}}, `cv_maskele` sonrasında {{MB_jac_maskeli}}.
+  Büyük harfte çıkan beceri sayısı aynı ({{MB_beceri_buyuk}} ve {{MB_beceri_orijinal}}); değişimin kaynağı büyük
+  olasılıkla NLI kanıtı E (doğrudan ayrıştırılmadı). Birleştirmede nDCG@10 {{MB_fark_birlestir}} [{{MB_fark_birlestir_alt}}, {{MB_fark_birlestir_ust}}]
+  *artıyor*. Olası açıklama: tek uzun satırda E bilgisizleşiyor ve sıra M'ye yaklaşıyor (§3 ile tutarlı; doğrudan
+  sınanmadı).
+- **Anahtar kelime doldurma** (kişinin sahip olmadığı bir konunun 8 ESCO etiketi ayrı satırlar olarak eklenir): o
+  konunun ilk 10'daki payı {{MB_dold_once}} → {{MB_dold_sonra}}; nDCG@10 {{MB_fark_doldurma}}
+  [{{MB_fark_doldurma_alt}}, {{MB_fark_doldurma_ust}}]. Sistem beceri listesi doldurmaya açık (H-M2 destekleniyor).
+- **Belirlenimcilik.** Aynı cihazda iki çalıştırma birebir aynı sırayı veriyor ({{M_ayni_cihaz}}); CPU'da 1 / 2 / 4
+  iş parçacığı da aynı ({{M_thr_ayni}}). Apple MPS ile CPU
+  arasında ilk-10 kümesi aynı (Jaccard {{M_mps_cpu_jac}}), ama tam sıralamanın birebir aynı olduğu CV oranı
+  yalnız {{M_mps_cpu_tam}} (n = {{M_belir_n}}; olası neden: alt sıralarda kayan nokta farkları). (`belirlenimcilik.csv`)
+
+## 8. Hangi sonuçlar şablon/havuz seçimine bağlı?
+
+- **Yarılar arasında kararlı:** v3_noL'nin düzeyi (A {{G_abl_v3_A}}, B {{G_abl_v3_B}}); v3'ün BM25'i İngilizce CV'lerde
+  hiçbir hücrede geçmemesi; E'nin zayıflığı; ihlal oranının taban orana eşitliği; B sıralayıcısının A'yı geçmesi.
+- **Yarıya bağlı:** ayrıştırma kaybının bedeli (İngilizce CV'de işaret ters dönüyor, §1); yoğun tabanın düzeyi
+  (CV + mektupla A {{G_abl_yogun_A}}, B {{G_abl_yogun_B}}; yalnız CV ile A {{D_yogun_cv_A}}, B {{D_yogun_cv_B}}); v3_L (A {{G_abl_v3L_A}}, B {{G_abl_v3L_B}}).
+- **Şablon yapısına bağlı olabilir, yarılarla ölçülemez:** BM25'in mutlak üstünlüğü (iki yarıda da beceriler sık sık
+  etiket biçimiyle yazılıyor; keşif analizi §3), L'nin yüksek AUC'si (sentetik mektup konuyu adıyla anıyor) ve
+  bütün mutlak düzeyler.
+
+## Ölçülemeyenler
+
+- Europass'ın gerçek HTML'i elimizde yoktu: ayrıştırıcı, varsayılan bir DOM'la (h2/h4/p/ul-li) ve sahte sürücüyle
+  çağrıldı. Aynı sentetik sayfaları gerçek Chrome (headless, üretimdeki Selenium yolu) da birebir aynı okudu
+  ({{A_sel_metin}}/{{A_sel_n}} sayfada aynı metin, {{A_sel_hata}}/{{A_sel_n}} sayfada aynı hata durumu;
+  `modul_A_ayristirici/selenium_karsilastirma.csv`). Bu, sahte sürücünün doğru olduğunu gösterir; gerçek Europass
+  DOM'unun bu varsayıma uyup uymadığını göstermez.
+- Kural tabanlı istek çıkarıcının gerçek ilanlardaki doğruluğu: 50 ilanlık tablo elle doldurulmadı.
+- Gerçek kullanıcı davranışı: bütün memnuniyet sonuçları simüle edilmiş kullanıcı modeline bağlı.
+
+Ayrıntılar: modül klasörlerindeki CSV'ler; olası hatalar ve iyileştirme önerileri `BULGULAR.md`; ön-kayıt ve sapmalar
+`ANALIZ_PLANI.md`; şekiller `sekiller/`.

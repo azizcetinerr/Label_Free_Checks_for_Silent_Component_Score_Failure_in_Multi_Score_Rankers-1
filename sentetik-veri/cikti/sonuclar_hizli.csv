@@ -1,0 +1,7 @@
+id,alan,dil,gurultu,yogunluk,sure_sn,P@10,taban,lift,nDCG@10,MRR
+natr_en_g00_0,natr,en,0.0,cok,0.1,0.6,0.339,1.77,0.94,1.0
+natr_en_g00_1,natr,en,0.0,cok,0.1,0.7,0.339,2.06,0.832,1.0
+natr_en_g00_2,natr,en,0.0,az,0.1,0.6,0.339,1.77,0.643,0.333
+natr_en_g25_0,natr,en,0.25,orta,0.1,0.6,0.339,1.77,0.91,1.0
+natr_en_g25_1,natr,en,0.25,cok,0.1,0.9,0.339,2.65,0.967,1.0
+natr_en_g25_2,natr,en,0.25,orta,0.1,0.7,0.339,2.06,0.953,1.0

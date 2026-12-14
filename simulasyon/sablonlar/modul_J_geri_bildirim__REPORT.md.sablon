@@ -1,0 +1,13 @@
+<!-- Şablondan üretilir (sablonlar/); sayılar rapor_sayilari.py, doğrulama: python simulasyon/dogrula.py -->
+# Modül J — Geri bildirimli B sıralayıcısı (simüle edilmiş kullanıcı modeli altında)
+
+**Hipotezler.** H-J1 (son 10 günde B'nin faydası A'dan yüksek): *iki yarıda da aynı yön* — A yarısı A {{J_son10_AA}},
+B {{J_son10_AB}}; B yarısı A {{J_son10_BA}}, B {{J_son10_BB}} (GA hesaplanmadı; tohum başına tek simülasyon).
+H-J2 (B'nin görünürlük Gini'si A'dan yüksek): *şablona bağlı* — A yarısı {{J_gini_AA}} → {{J_gini_AB}}, B yarısı
+{{J_gini_BA}} → {{J_gini_BB}}.
+
+**Sayılar.** Tüm günler: A {{J_A_fayda}}, B {{J_B_fayda}}; memnuniyet {{J_A_puan}} → {{J_B_puan}}. Gürültü (%20
+rastgele oy) {{J_B_r20}}, spam {{J_B_spam}}, düğme (w = 1) {{J_B_dugme}}. Güç: memnuniyet puanında kol başına 100
+katılımcıyla {{J_guc_puan_100}}, 300'le {{J_guc_puan_300}}; ilk-10 faydasında 100'le {{J_guc_fayda_100}}.
+
+**Dosyalar.** `ozet.csv`, `gunluk.csv`, `kullanici_oturum.csv`, `guc_analizi.csv`, `simule.py`.

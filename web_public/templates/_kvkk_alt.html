@@ -1,0 +1,30 @@
+{# Sayfanın en altındaki KVKK cümlesi; link aynı sayfada açılır pencerede metni gösterir (JS yoksa /kvkk sayfası). #}
+<div class="kvkk-alt">
+    {{ t('kvkk_pre') }}<a href="/kvkk" id="kvkkAc">{{ t('kvkk_link') }}</a>{{ t('kvkk_post') }}
+</div>
+<dialog id="kvkkPencere" aria-labelledby="kvkkBaslik">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem">
+        <h2 id="kvkkBaslik" style="font-size:1.15em;margin:0">{{ t('kvkk_title') }}</h2>
+        <button type="button" id="kvkkKapat" class="kvkk-kapat">{{ t('close') }}</button>
+    </div>
+    {% include '_kvkk_metni.html' %}
+</dialog>
+<style>
+    .kvkk-alt { text-align: center; font-size: .85em; color: #666; margin-top: 14px; }
+    .kvkk-alt a { color: #5145cd; font-weight: 600; }
+    #kvkkPencere { max-width: 760px; width: calc(100% - 2rem); max-height: 85vh; border: none; border-radius: 14px;
+                   padding: 1.2rem 1.4rem; line-height: 1.55; color: #222; font-size: .92em; }
+    #kvkkPencere::backdrop { background: rgba(20, 20, 40, .55); }
+    #kvkkPencere h3 { font-size: 1em; margin: 1.1em 0 .3em; }
+    .kvkk-kapat { border: 1.5px solid #d9dcf7; background: #fff; border-radius: 999px; padding: 4px 14px; cursor: pointer;
+                  color: #5145cd; font-weight: 600; }
+</style>
+<script>
+(() => {
+    const ac = document.getElementById('kvkkAc'), pencere = document.getElementById('kvkkPencere');
+    if (!pencere || typeof pencere.showModal !== 'function') return;     // eski tarayıcı: link /kvkk sayfasına gider
+    ac.addEventListener('click', e => { e.preventDefault(); pencere.showModal(); });
+    document.getElementById('kvkkKapat').addEventListener('click', () => pencere.close());
+    pencere.addEventListener('click', e => { if (e.target === pencere) pencere.close(); });   // dışına tıklayınca kapan
+})();
+</script>

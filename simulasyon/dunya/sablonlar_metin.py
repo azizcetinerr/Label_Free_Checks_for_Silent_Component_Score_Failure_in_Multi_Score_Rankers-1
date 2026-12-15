@@ -1,11 +1,4 @@
-"""Text templates for listings, CVs and motivation letters (2026-12-12; drafted with Claude, no sentence copied from
-real listings).
-
-Every template group has two separate wordings (A, B) for the template crossover. Organization, person and place
-names are invented (city names are real but used only as location labels).
-"""
-
-# ------------------------------------------------------------------ Europass section headings
+"""Text templates for listings, CVs and motivation letters in two wordings (A, B); all names are invented."""
 BASLIK = {
     "en": {"about": "About me", "work": "Work experience", "edu": "Education and training",
            "lang": "Language skills", "digital": "Digital skills", "skills": "Skills",
@@ -20,10 +13,8 @@ BASLIK = {
 }
 BOLUM_SIRASI = ["about", "work", "edu", "lang", "digital", "skills", "cert", "volun", "proj", "drive",
                 "hobby", "comm", "org"]
-# sections read by cv_parser.py (from the code, 2026-12-12)
 AYRISTIRICININ_OKUDUGU = ("edu", "work", "skills", "cert")
 
-# ------------------------------------------------------------------ places (location labels)
 SEHIRLER = {
     "ES": ["Valencia", "Granada", "Bilbao"], "IT": ["Bologna", "Palermo", "Turin"], "RO": ["Cluj-Napoca", "Iasi"],
     "FR": ["Lyon", "Nantes", "Marseille"], "TR": ["Ankara", "İzmir", "Eskişehir"], "BG": ["Plovdiv", "Varna"],
@@ -38,7 +29,6 @@ ULKE_AD = {"ES": "Spain", "IT": "Italy", "RO": "Romania", "FR": "France", "TR": 
            "CZ": "Czechia", "HU": "Hungary", "SI": "Slovenia", "FI": "Finland", "AT": "Austria", "BE": "Belgium",
            "NL": "Netherlands", "SE": "Sweden", "DK": "Denmark", "EE": "Estonia", "LV": "Latvia", "SK": "Slovakia",
            "IE": "Ireland", "MK": "North Macedonia", "NO": "Norway"}
-# weights roughly like the country frequency of the real snapshot (first 10 countries heavy)
 ULKE_AGIRLIK = {"IT": 83, "ES": 78, "RO": 73, "FR": 67, "TR": 65, "BG": 55, "PL": 51, "PT": 51, "DE": 50,
                 "LT": 40, "GR": 30, "HR": 25, "CZ": 22, "HU": 22, "SI": 15, "FI": 12, "AT": 15, "BE": 14,
                 "NL": 10, "SE": 8, "DK": 8, "EE": 10, "LV": 10, "SK": 10, "IE": 6, "MK": 8, "NO": 4}
@@ -58,7 +48,6 @@ AYLAR_EN = ["January", "February", "March", "April", "May", "June", "July", "Aug
 AYLAR_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım",
             "Aralık"]
 
-# ------------------------------------------------------------------ uydurma kurumlar
 KURUMLAR = ["Green Valley Association", "Open Doors Youth Network", "Blue River Foundation", "Sunflower Centre",
             "Northwind Volunteers", "Bridges Without Borders", "Little Steps Society", "Harbour Light NGO",
             "Oak and Pine Collective", "Common Ground Initiative", "Silver Age Club", "Wide Horizons Youth Club"]
@@ -69,7 +58,6 @@ UNIVERSITELER = ["Northfield University", "University of Eastbrook", "Westlake T
 UNIVERSITELER_TR = ["Kuzeytepe Üniversitesi", "Doğukent Üniversitesi", "Batıgöl Teknik Üniversitesi",
                     "Ilıcaköy Üniversitesi"]
 
-# topic -> field of study (EN, TR)
 ALAN = {
     "natr": [("Environmental Engineering", "Çevre Mühendisliği"), ("Biology", "Biyoloji")],
     "edu": [("Primary School Teaching", "Sınıf Öğretmenliği"), ("English Language Teaching", "İngilizce Öğretmenliği")],
@@ -85,7 +73,6 @@ ALAN = {
 }
 DERECE = {"lise": ("High school diploma", "Lise diploması"), "lisans_ogr": ("Bachelor's student", "Lisans öğrencisi"),
           "lisans": ("Bachelor's degree", "Lisans derecesi"), "yl": ("Master's degree", "Yüksek lisans derecesi")}
-# degree used as the person label in the "About me" sentence of the CV
 KISI_DERECE = {"lise": ("high school graduate", "lise mezunu"), "lisans_ogr": ("bachelor's student", "lisans öğrencisi"),
                "lisans": ("university graduate", "üniversite mezunu"), "yl": ("master's graduate", "yüksek lisans mezunu")}
 IS_UNVAN = {"en": ["Volunteer", "Assistant", "Intern", "Coordinator", "Youth worker"],
@@ -95,7 +82,6 @@ DIJITAL = ["Microsoft Word", "Excel", "Google Drive", "Zoom", "Canva", "WordPres
 HOBILER = {"en": ["reading novels", "cycling", "chess", "cooking", "travelling", "board games", "yoga"],
            "tr": ["roman okumak", "bisiklet", "satranç", "yemek yapmak", "seyahat", "kutu oyunları", "yoga"]}
 
-# ------------------------------------------------------------------ CV templates (A/B)
 CV = {
     "A": {
         "about_en": "I am a {yas}-year-old {derece_en} from {ulke}. I am especially interested in {konu_en} and I want to spend a year abroad helping others.",
@@ -119,7 +105,6 @@ CV = {
     },
 }
 
-# ------------------------------------------------------------------ motivation letter (A/B)
 MEKTUP = {
     "A": {
         "yuksek": "I want to join a project on {konu_en}. {ornek} I would bring my experience in {b1} and {b2}, and I want to learn how organisations in other countries work in this field.",
@@ -135,8 +120,6 @@ MEKTUP = {
     },
 }
 
-# ------------------------------------------------------------------ listing templates
-# A and B wordings for each language; four styles per wording: madde, duzyazi, kisa, uzun.
 ILAN = {
     "en": {
         "A": {
@@ -223,7 +206,7 @@ ILAN = {
               "doldurma": ["Sprachkurse werden angeboten."], "bolum": ["Wer wir sind", "Tätigkeiten", "Profil", "Bedingungen"]},
     },
 }
-KONU_AD = {  # topic name in the listing text
+KONU_AD = {
     "en": {"natr": "environment and nature", "edu": "education", "health": "health and wellbeing", "cult": "culture and arts",
            "sprt": "sport", "socl": "social inclusion", "job": "employment and entrepreneurship",
            "citzn": "active citizenship", "migr": "support for migrants and refugees", "discr": "equality and non-discrimination"},

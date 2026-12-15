@@ -1,14 +1,6 @@
-"""Writes a synthetic person as static HTML resembling a Europass e-Portfolio page and reads it with the production
-parser.
+"""Writes a synthetic person as a Europass-like HTML page and reads it with the production parser.
 
-WARNING (2026-12-12): the real Europass DOM is not available. The structure here is the default one that
-cv_parser.py expects: section headings <h2>, content as sibling <h4>/<p> on the same level, skills <ul><li>. Once a
-real page capture is available (with personal data masked), this template should follow it; until then the
-"section loss" result of module A depends on this assumption.
-
-The parser runs with `SahteSurucu` instead of Selenium: an object that returns the HTML is put into
-EuropassCVParser.driver (production code unchanged). `selenium_ile_ayristir` does the same with a real Chrome over
-file:// (to check on a small sample that both paths give the same text).
+The real Europass page structure was not available; the layout follows what cv_parser.py expects.
 """
 from __future__ import annotations
 
@@ -42,8 +34,6 @@ def html_yaz(kisi: dict) -> str:
 
 
 class SahteSurucu:
-    """The smallest subset of the WebDriver methods that EuropassCVParser uses."""
-
     def __init__(self, sayfa: str):
         from bs4 import BeautifulSoup
         self.page_source = sayfa
@@ -55,7 +45,6 @@ class SahteSurucu:
 
     def find_element(self, by, deger):
         from selenium.common.exceptions import NoSuchElementException
-        # the only XPath used: //h2[contains(text(), 'Skills')]
         if "h2" in deger and "Skills" in deger:
             for h in self._soup.find_all("h2"):
                 if "Skills" in h.get_text():
@@ -73,7 +62,6 @@ class SahteSurucu:
 
 
 def ayristir(sayfa: str) -> dict:
-    """Reads with the production parser. {"metin", "beceriler", "hata", "bilgi"}"""
     from src.data_collection.cv_parser import EuropassCVParser, EuropassHeadingLanguageError
     cfg = {"data_sources": {"europass_cv": {"url": "https://europa.eu/europass/sentetik"}},
            "scraping": {"selenium": {"wait_timeout": 0, "implicit_wait": 0}}}
@@ -87,7 +75,6 @@ def ayristir(sayfa: str) -> dict:
 
 
 def selenium_ile_ayristir(html_yolu: Path) -> dict:
-    """Real Chrome (headless) over file://; no network needed, but chromedriver must be installed."""
     from src.data_collection.cv_parser import EuropassCVParser, EuropassHeadingLanguageError
     cfg = {"data_sources": {"europass_cv": {"url": Path(html_yolu).resolve().as_uri()}},
            "scraping": {"selenium": {"wait_timeout": 2, "implicit_wait": 0, "headless": True}}}

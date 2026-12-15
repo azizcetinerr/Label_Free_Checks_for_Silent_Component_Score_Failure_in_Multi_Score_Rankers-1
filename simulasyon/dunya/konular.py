@@ -1,11 +1,4 @@
-"""Listing topics and, for each topic, the skill queries to search in ESCO (chosen by hand, 2026-12-12).
-
-The queries are ESCO preferred labels (poor matches of the first search were corrected by hand from ESCO's first 10
-suggestions); esco_indir.py takes the concept whose label matches exactly among the first 10 results.
-The query text only serves to find the concept; the ground truth is the ESCO URI. The topic codes are the `topics`
-codes of the real listings (youth.europa.eu). No sentence was taken from real listing texts.
-"""
-
+"""Listing topics and the hand-chosen ESCO skill queries of each topic."""
 KONULAR = {
     "natr": {"ad_en": "environment and nature", "ad_tr": "çevre ve doğa", "sorgular": [
         "promote environmental awareness",
@@ -99,6 +92,5 @@ KONULAR = {
         "set inclusion policies"]},
 }
 
-# Topic-independent (transversal) skills: used as filler in CVs and as preferred skills in listings.
 GENEL_SORGULAR = ["teamwork principles", "communication", "adapt to change", "develop strategy to solve problems",
                   "use microsoft office", "provide leadership", "stimulate creativity in the team"]

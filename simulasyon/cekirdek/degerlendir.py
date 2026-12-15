@@ -1,12 +1,6 @@
-"""Builds the rankings of all variants and baselines from the components stored by kos.py and writes per-person
-metrics against the ground truth (a model is loaded only for the dense baseline; skipped with --yogunsuz).
+"""Per-person metrics of all variants and baselines, from the components stored by kos.py.
 
-    python simulasyon/cekirdek/degerlendir.py --calisma simulasyon/calismalar/<date>_saf_t1_A --dunya simulasyon/dunya/cikti/saf_t1_A
-
-Outputs (run folder):
-    metrik_kisi.csv     person x system: nDCG@10 (rel_beceri and rel), P@10, Recall, MRR, Hit, violation@10, ILD@10 ...
-    siralar.pkl         {person: {system: indices of the first 100 listings}} + listing links (for modules G/H/J/K/L)
-    ekilen.csv          (seeded world) ranks of the seeded listings
+    python simulasyon/cekirdek/degerlendir.py --calisma <run folder> --dunya <world folder>
 """
 from __future__ import annotations
 
@@ -24,12 +18,14 @@ import pandas as pd
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
 sys.path.insert(0, str(SIM / "dunya"))
-from cekirdek import metrikler as M  # noqa: E402
-from cekirdek import tabanlar as T  # noqa: E402
-from cekirdek.kos import ara_oku  # noqa: E402
-from cekirdek.siralayici import VARYANTLAR, siralama  # noqa: E402
 from ortak import jsonl_oku  # noqa: E402
 from src.scoring import v3_ranker as v3  # noqa: E402
+
+from cekirdek import metrikler as M  # noqa: E402
+from cekirdek import tabanlar as T  # noqa: E402
+from cekirdek.kos import ara_oku, gercek_ilanlar  # noqa: E402
+from cekirdek.siralayici import VARYANTLAR, siralama  # noqa: E402
+
 
 def ranker_cfg():
     from cekirdek.kur import yapilandirma
@@ -37,8 +33,6 @@ def ranker_cfg():
 
 
 class KayitliIlanTarafi:
-    """Model-free copy of IlanTarafi (the fields that siralayici.siralama needs)."""
-
     def __init__(self, cfg, link, ids, lists, D, idf=None):
         self.rk = SimpleNamespace(cfg=cfg)
         self.link, self.ids, self.lists, self.D = list(link), list(ids), lists, D
@@ -68,11 +62,60 @@ class Yogun:
             self._parca[link] = self.enc.encode(cs)
         return self._parca[link]
 
+    def parcalari_unut(self):
+        self._parca.clear()
+
     def sirala(self, sorgu, links, aciklamalar, ids):
-        q = v3.mean_chunk_embedding([self.enc.encode(v3.split_into_chunks(sorgu, self.cfg["chunk_tokens"],
-                                                                          self.cfg["chunk_overlap"], self.tok))])[0]
-        s = np.array([float((self.parcalar(l, a) @ q).max()) for l, a in zip(links, aciklamalar)])
+        cs = v3.split_into_chunks(sorgu, self.cfg["chunk_tokens"], self.cfg["chunk_overlap"], self.tok)
+        q = v3.mean_chunk_embedding([self.enc.encode(cs)])[0]
+        s = np.array([float((self.parcalar(link, a) @ q).max()) for link, a in zip(links, aciklamalar)])
         return v3.order(s, ids)
+
+
+def ilan_bilgisi(ilanlar, gercek=None):
+    aciklama = {il["link"]: il["full_description"] for il in ilanlar}
+    konu = {il["link"]: il["dogru"]["konu"] for il in ilanlar}
+    if gercek is not None:
+        aciklama.update(zip(gercek["link"], gercek["full_description"].fillna("").astype(str)))
+        konu.update((link, t[0] if isinstance(t, list) and t else "yok")
+                    for link, t in zip(gercek["link"], gercek["topics"]))
+    return aciklama, konu
+
+
+def siralamalar(it, r, sorgu, aciklamalar, konular, yogun) -> dict:
+    b = {"m_u": r["m_u"], "e_u": r["e_u"], "L": r["L"]}
+    sis = {v: siralama(it, b, v) for v in VARYANTLAR if r["L"] is not None or v not in ("v3_L", "yalniz_L")}
+    sis["rastgele"] = T.rastgele(len(it.link), zlib.crc32(f"{r['id']}|rastgele".encode()))
+    sis["populerlik"] = T.populerlik(konular, it.ids)
+    sis["bm25"] = T.bm25(sorgu, aciklamalar, it.ids)
+    sis["tfidf"] = T.tfidf(sorgu, aciklamalar, it.ids)
+    if yogun:
+        sis["yogun"] = yogun.sirala(sorgu, it.link, aciklamalar, it.ids)
+    return sis
+
+
+def orakl_siralari(uyum, ids) -> dict:
+    return {ad: T.orakl(uyum[sutun].to_numpy(), uyum["beceri_kapsama"], uyum["konu_uyumu"], ids)
+            for ad, sutun in (("orakl", "rel_beceri"), ("orakl_rel", "rel"))}
+
+
+def metrik_satirlari(k, sis, uyum, D):
+    rel_b, rel, ihlal = uyum["rel_beceri"].to_numpy(), uyum["rel"].to_numpy(), uyum["ihlal"].to_numpy(bool)
+    for s, o in sis.items():
+        yield {"kisi": k["id"], "sistem": s, "cv_dil": k["cv_dil"], "yari": k["yari"],
+               **{f"{x}_b": y for x, y in M.tum_metrikler(o, rel_b, None, None).items()},
+               **M.tum_metrikler(o, rel, ihlal, D)}
+
+
+def ekilen_satirlari(k, sis, uyum, links):
+    konum = {link: i for i, link in enumerate(links)}
+    for s, o in sis.items():
+        sira = np.empty(len(o), int)
+        sira[np.asarray(o)] = np.arange(1, len(o) + 1)
+        for link, u in uyum.iterrows():
+            yield {"kisi": k["id"], "sistem": s, "ilan": link, "sira": int(sira[konum[link]]), "n_ilan": len(links),
+                   "beceri_kapsama": u["beceri_kapsama"], "konu_uyumu": u["konu_uyumu"], "rel": u["rel"],
+                   "rel_beceri": u["rel_beceri"], "cv_dil": k["cv_dil"], "yari": k["yari"]}
 
 
 def main():
@@ -86,75 +129,42 @@ def main():
     cfg = ranker_cfg()
     kayit = kayitlari_oku(cal)
     kisiler = {k["id"]: k for k in jsonl_oku(dun / "kisiler.jsonl")}
-    ilanlar = {il["link"]: il for il in jsonl_oku(dun / "ilanlar_sentetik.jsonl")}
     uyum = pd.read_parquet(dun / "uyum_dogru.parquet")
     uyum["ihlal"] = uyum["n_ihlal"] > 0
+    uyumlar = {kisi: g.set_index("ilan") for kisi, g in uyum.groupby("kisi")}
     ayr = {r["id"]: r for r in jsonl_oku(cal / "ayristirma.jsonl")}
-    gercek_df = None
-    ortak_it = None
+    ortak_it = gercek = None
     if (cal / "ilan_tarafi.pkl").exists():
-        it_ = pickle.load(open(cal / "ilan_tarafi.pkl", "rb"))
-        ortak_it = KayitliIlanTarafi(cfg, it_["link"], it_["ids"], it_["lists"], it_["D"], it_.get("idf"))
+        with open(cal / "ilan_tarafi.pkl", "rb") as f:
+            p = pickle.load(f)
+        ortak_it = KayitliIlanTarafi(cfg, p["link"], p["ids"], p["lists"], p["D"], p.get("idf"))
     else:
-        from cekirdek.kos import gercek_ilanlar
-        gercek_df = gercek_ilanlar()
-    aciklama = {l: il["full_description"] for l, il in ilanlar.items()}
-    konu = {l: il["dogru"]["konu"] for l, il in ilanlar.items()}
-    if gercek_df is not None:
-        aciklama.update(zip(gercek_df["link"], gercek_df["full_description"].fillna("").astype(str)))
-        konu.update((l, (t[0] if isinstance(t, list) and t else "yok")) for l, t in zip(gercek_df["link"], gercek_df["topics"]))
-    yog = None if a.yogunsuz else Yogun(cfg)
+        gercek = gercek_ilanlar()
+    aciklama, konu = ilan_bilgisi(jsonl_oku(dun / "ilanlar_sentetik.jsonl"), gercek)
+    yogun = None if a.yogunsuz else Yogun(cfg)
 
     satirlar, siralar, ekilen = [], {}, []
-    u_gr = dict(tuple(uyum.groupby("kisi")))
     for n, (kid, r) in enumerate(sorted(kayit.items()), 1):
         k = kisiler[kid]
         if r.get("hata"):
             satirlar.append({"kisi": kid, "sistem": "HATA", "hata": r["hata"], "cv_dil": k["cv_dil"]})
             continue
         it = ortak_it or KayitliIlanTarafi(cfg, r["link"], r["ids"], r["lists"], r["D"])
-        links = it.link
-        b = {"m_u": r["m_u"], "e_u": r["e_u"], "L": r["L"]}
-        sis = {}
-        for v in VARYANTLAR:
-            if v in ("v3_L", "yalniz_L") and r["L"] is None:
-                continue
-            sis[v] = siralama(it, b, v)
-        metin = ayr[kid]["metin"] if r.get("cv_alani", "cv_ayristirilmis") == "cv_ayristirilmis" else k["cv_tam"]
-        sorgu = metin + "\n" + k["mektup"]["metin"]
-        acik = [aciklama[l] for l in links]
-        sis["rastgele"] = T.rastgele(len(links), zlib.crc32(f"{kid}|rastgele".encode()))
-        sis["populerlik"] = T.populerlik([konu.get(l, "yok") for l in links], it.ids)
-        sis["bm25"] = T.bm25(sorgu, acik, it.ids)
-        sis["tfidf"] = T.tfidf(sorgu, acik, it.ids)
-        if yog:
-            sis["yogun"] = yog.sirala(sorgu, links, acik, it.ids)
-        u = u_gr[kid].set_index("ilan")
+        metin = k["cv_tam"] if r.get("cv_alani") == "cv_tam" else ayr[kid]["metin"]
+        sis = siralamalar(it, r, metin + "\n" + k["mektup"]["metin"], [aciklama[link] for link in it.link],
+                          [konu.get(link, "yok") for link in it.link], yogun)
+        u = uyumlar[kid]
         if ortak_it is not None:
-            u = u.reindex(links)
-            rel_b, rel, ih = u["rel_beceri"].to_numpy(), u["rel"].to_numpy(), u["ihlal"].to_numpy(bool)
-            sis["orakl"] = T.orakl(rel_b, u["beceri_kapsama"], u["konu_uyumu"], it.ids)
-            sis["orakl_rel"] = T.orakl(rel, u["beceri_kapsama"], u["konu_uyumu"], it.ids)
-            for s, o in sis.items():
-                m = {"kisi": kid, "sistem": s, "cv_dil": k["cv_dil"], "yari": k["yari"],
-                     **{f"{x}_b": y for x, y in M.tum_metrikler(o, rel_b, None, None).items()},
-                     **M.tum_metrikler(o, rel, ih, it.D)}
-                satirlar.append(m)
-        else:   # seeded world: only the seeded listings
-            pos = {l: i for i, l in enumerate(links)}
-            for s, o in sis.items():
-                sira_of = np.empty(len(o), int)
-                sira_of[np.asarray(o)] = np.arange(1, len(o) + 1)
-                for l, row in u.iterrows():
-                    ekilen.append({"kisi": kid, "sistem": s, "ilan": l, "sira": int(sira_of[pos[l]]),
-                                   "n_ilan": len(links), "beceri_kapsama": row["beceri_kapsama"],
-                                   "konu_uyumu": row["konu_uyumu"], "rel": row["rel"], "rel_beceri": row["rel_beceri"],
-                                   "cv_dil": k["cv_dil"], "yari": k["yari"]})
+            u = u.reindex(it.link)
+            sis.update(orakl_siralari(u, it.ids))
+            satirlar += metrik_satirlari(k, sis, u, it.D)
+        else:
+            ekilen += ekilen_satirlari(k, sis, u, it.link)
         siralar[kid] = {s: np.asarray(o)[: a.ust].astype(np.int32) for s, o in sis.items()}
         if n % 50 == 0:
             print(f"[{n}/{len(kayit)}]", flush=True)
-    if yog:
-        yog.enc.kaydet()
+    if yogun:
+        yogun.enc.kaydet()
     pd.DataFrame(satirlar).to_csv(cal / "metrik_kisi.csv", index=False)
     if ekilen:
         pd.DataFrame(ekilen).to_csv(cal / "ekilen.csv", index=False)

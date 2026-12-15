@@ -1,11 +1,4 @@
-"""Machine-translation arm analysis: for the same 40 persons, the EN copy, the Turkish-content copy and the machine
-translation of the Turkish-content copy (tr_mt).
-
-Outputs (simulasyon/modul_B_cv_beceri/):
-  mt_kisi.csv   person x arm: nDCG@10 (rel_beceri), number of extracted skills, concept-level recall for listed /
-                implicit skills (the rule-based matching of module B), first-10 Jaccard with the EN copy
-  mt_kolu.csv   arm means + paired differences (tr_mt − tr_icerik, en − tr_mt) with 95% bootstrap CIs
-"""
+"""Machine-translation arm: compares the English, Turkish-content and translated copies of the same persons."""
 from __future__ import annotations
 
 import sys

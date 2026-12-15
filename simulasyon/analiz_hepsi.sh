@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs all module analyses in order (after the runs have finished). Runs no model (except the dense baseline, from the cache).
+# Runs all module analyses in order (after the main runs).
 set -u
 cd "$(dirname "$0")/.."
 PY=~/miniconda3/envs/tubitak-env/bin/python

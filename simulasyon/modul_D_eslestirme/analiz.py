@@ -1,9 +1,4 @@
-"""Module D (matching, pure world) and G (ablation, MMR), from the metrik_kisi.csv files.
-
-Primary: nDCG@10 (rel_beceri), column `nDCG@10_b`. Groups: CV content language (en, tr_icerik, es, de, karisik_baslik).
-Outputs: D_sistem_ozet.csv (system x language x half: mean + 95% CI + seed means), D_farklar.csv (v3_noL − baseline,
-paired), G_varyant_farklari.csv, G_mmr_egrisi.csv, karar.csv (decision rule of ANALIZ_PLANI §4).
-"""
+"""Modules D and G: matching quality, ablation and MMR on the pure worlds."""
 from __future__ import annotations
 
 import sys
@@ -14,14 +9,15 @@ import pandas as pd
 
 BURASI = Path(__file__).resolve().parent
 sys.path.insert(0, str(BURASI.parent))
-from analiz_ortak import SAF, bootstrap_ozet, hazir, metrik, tablo_yaz  # noqa: E402
+from analiz_ortak import bootstrap_ozet, hazir_dunyalar, metrik, tablo_yaz  # noqa: E402
 from cekirdek.metrikler import bootstrap_fark  # noqa: E402
 
 TABAN = ["rastgele", "populerlik", "bm25", "tfidf", "yogun", "orakl"]
+METRIKLER = ["nDCG@10_b", "P@10_b", "P@10_rel3_b", "Recall@10_b", "Recall@50_b", "MRR_b", "Hit@10_b",
+             "nDCG@10", "ihlal@10", "ILD@10"]
 
 
 def karar(fark_df, deger="ort", alt="ga_alt", ust="ga_ust", yon=+1):
-    """For each (comparison, language): in how many seed-half cells the direction holds and the CI excludes zero."""
     out = []
     for key, g in fark_df.groupby(["karsilastirma", "cv_dil"]):
         hucre = g[g["tohum"] != "hepsi"]
@@ -40,51 +36,57 @@ def karar(fark_df, deger="ort", alt="ga_alt", ust="ga_ust", yon=+1):
     return pd.DataFrame(out)
 
 
-def main():
-    ads = [a for a in SAF if hazir(a)]
-    if not ads:
-        print("veri yok")
-        return
-    m = pd.concat([metrik(a) for a in ads])
-    m = m[m["sistem"] != "HATA"]
-    metr = ["nDCG@10_b", "P@10_b", "P@10_rel3_b", "Recall@10_b", "Recall@50_b", "MRR_b", "Hit@10_b",
-            "nDCG@10", "ihlal@10", "ILD@10"]
-    oz = []
-    for (s, dil, y), g in m.groupby(["sistem", "cv_dil", "yari"]):
-        r = {"sistem": s, "cv_dil": dil, "yari": y, "n_kisi": len(g)}
-        for c in metr:
+def sistem_ozeti(m) -> pd.DataFrame:
+    rows = []
+    for (sistem, dil, yari), g in m.groupby(["sistem", "cv_dil", "yari"]):
+        r = {"sistem": sistem, "cv_dil": dil, "yari": yari, "n_kisi": len(g)}
+        for c in METRIKLER:
             b = bootstrap_ozet(g[c].to_numpy())
             r[c] = b["ort"]
             if c == "nDCG@10_b":
+                tohumlar = g.groupby("tohum")[c].mean()
                 r["nDCG@10_b_ga"] = f"[{b['ga_alt']:.3f}, {b['ga_ust']:.3f}]"
-                r["nDCG@10_b_tohumlar"] = list(g.groupby("tohum")[c].mean().round(3))
-                r["tohum_sd"] = float(g.groupby("tohum")[c].mean().std())
-        oz.append(r)
-    tablo_yaz(pd.DataFrame(oz), BURASI / "D_sistem_ozet.csv", 4)
+                r["nDCG@10_b_tohumlar"] = list(tohumlar.round(3))
+                r["tohum_sd"] = float(tohumlar.std())
+        rows.append(r)
+    return pd.DataFrame(rows)
 
-    pv = m.pivot_table(index=["calisma", "tohum", "yari", "kisi", "cv_dil"], columns="sistem", values="nDCG@10_b").reset_index()
-    fark = []
-    sistemler = [c for c in pv.columns if c not in ("calisma", "tohum", "yari", "kisi", "cv_dil")]
-    for s in sistemler:
-        if s == "v3_noL":
-            continue
-        tur = "D" if s in TABAN else "G"
-        for (dil, y), g in pv.groupby(["cv_dil", "yari"]):
-            for t, h in list(g.groupby("tohum")) + [("hepsi", g)]:
-                o, lo, hi = bootstrap_fark(h["v3_noL"], h[s])
-                fark.append({"tur": tur, "karsilastirma": f"v3_noL - {s}", "cv_dil": dil, "yari": y, "tohum": t,
-                             "ort": o, "ga_alt": lo, "ga_ust": hi, "n": int(h[[s, "v3_noL"]].notna().all(axis=1).sum())})
-    f = pd.DataFrame(fark)
+
+def sistem_farklari(m) -> pd.DataFrame:
+    anahtar = ["calisma", "tohum", "yari", "kisi", "cv_dil"]
+    pv = m.pivot_table(index=anahtar, columns="sistem", values="nDCG@10_b").reset_index()
+    rows = []
+    for s in pv.columns.difference([*anahtar, "v3_noL"], sort=False):
+        for (dil, yari), g in pv.groupby(["cv_dil", "yari"]):
+            for tohum, h in [*g.groupby("tohum"), ("hepsi", g)]:
+                fark, alt, ust = bootstrap_fark(h["v3_noL"], h[s])
+                rows.append({"tur": "D" if s in TABAN else "G", "karsilastirma": f"v3_noL - {s}", "cv_dil": dil,
+                             "yari": yari, "tohum": tohum, "ort": fark, "ga_alt": alt, "ga_ust": ust,
+                             "n": int(h[[s, "v3_noL"]].notna().all(axis=1).sum())})
+    return pd.DataFrame(rows)
+
+
+def mmr_egrisi(m) -> pd.DataFrame:
+    lam = {"v3_noL": 0.7, "v3_noL_mmrsiz": 1.0}
+    lam.update({s: float(s.split("=")[1]) for s in m["sistem"].unique() if s.startswith("v3_noL_mmr=")})
+    mmr = m[m["sistem"].isin(lam) & (m["cv_dil"] == "en")]
+    return mmr.assign(**{"lambda": mmr["sistem"].map(lam)}).groupby(["lambda", "yari"]).agg(
+        nDCG10_b=("nDCG@10_b", "mean"), ILD10=("ILD@10", "mean"), n=("kisi", "size")).reset_index()
+
+
+def main():
+    adlar = hazir_dunyalar()
+    if not adlar:
+        print("veri yok")
+        return
+    m = pd.concat([metrik(ad) for ad in adlar])
+    m = m[m["sistem"] != "HATA"]
+    tablo_yaz(sistem_ozeti(m), BURASI / "D_sistem_ozet.csv", 4)
+    f = sistem_farklari(m)
     tablo_yaz(f[f["tur"] == "D"], BURASI / "D_farklar.csv", 4)
     tablo_yaz(f[f["tur"] == "G"], BURASI / "G_varyant_farklari.csv", 4)
-    k = karar(f[f["tur"] == "D"])
-    tablo_yaz(k, BURASI / "D_karar.csv")
-    # MMR curve
-    mmr = m[m["sistem"].str.startswith("v3_noL_mmr=") | (m["sistem"] == "v3_noL") | (m["sistem"] == "v3_noL_mmrsiz")].copy()
-    mmr["lambda"] = mmr["sistem"].map(lambda s: 0.7 if s == "v3_noL" else 1.0 if s == "v3_noL_mmrsiz" else float(s.split("=")[1]))
-    eg = mmr[mmr["cv_dil"] == "en"].groupby(["lambda", "yari"]).agg(nDCG10_b=("nDCG@10_b", "mean"), ILD10=("ILD@10", "mean"),
-                                                                   n=("kisi", "size")).reset_index()
-    tablo_yaz(eg, BURASI / "G_mmr_egrisi.csv", 4)
+    tablo_yaz(karar(f[f["tur"] == "D"]), BURASI / "D_karar.csv")
+    tablo_yaz(mmr_egrisi(m), BURASI / "G_mmr_egrisi.csv", 4)
     print("Modül D/G tabloları yazıldı:", BURASI)
 
 

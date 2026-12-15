@@ -1,6 +1,5 @@
 #!/bin/zsh
-# Main runs (ANALIZ_PLANI.md §2), in order. If interrupted, restart with the same command: each step resumes from
-# its intermediate file and finished steps (metrik_kisi.csv exists) are skipped. Logs: simulasyon/calismalar/loglar/
+# Main runs (ANALIZ_PLANI.md §2). Resumes where it stopped.
 set -u
 cd "$(dirname "$0")/.."
 PY=${PY:-$HOME/miniconda3/envs/tubitak-env/bin/python}
@@ -10,7 +9,7 @@ D=simulasyon/dunya/cikti
 TARIH=2026-12-12
 mkdir -p $L
 
-adim() {   # adim <world> <name> <seed> [extra arguments...]
+adim() {
   local dunya=$1 ad=$2 tohum=$3; shift 3
   local kl=$C/${TARIH}_$ad
   if [[ -f $kl/metrik_kisi.csv ]]; then echo "atla $ad"; return; fi

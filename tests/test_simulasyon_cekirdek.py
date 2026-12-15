@@ -1,4 +1,4 @@
-"""Tests of the evaluation core (stub models).   python -m pytest tests/test_simulasyon_cekirdek.py"""
+"""Tests of the evaluation core (stub models)."""
 import random
 import sys
 from pathlib import Path

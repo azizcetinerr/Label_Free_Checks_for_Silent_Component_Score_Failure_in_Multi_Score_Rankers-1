@@ -42,7 +42,7 @@ def test_oturum_tohumlu_ve_mantikli():
 
 
 def test_rapor_isle_virgul():
-    d = {"x": (0.1234, "{:.3f}".format(0.1234)), "y": (5, "5")}
+    d = {"x": (0.1234, f"{0.1234:.3f}"), "y": (5, "5")}
     assert isle("a {{x}} b {{y}}", d) == "a 0,123 b 5"
     assert isle("{{p}}", {"p": (0.28, "28%")}) == "%28"
     assert isle("{{p}}", {"p": (0.28, "28%")}, tex=True) == "28\\%"

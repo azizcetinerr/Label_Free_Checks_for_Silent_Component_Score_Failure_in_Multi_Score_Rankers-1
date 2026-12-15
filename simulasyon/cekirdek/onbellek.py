@@ -1,13 +1,4 @@
-"""Disk caches for model calls (injected without touching the ranker code).
-
-OnbellekliNLI       (model, premise, hypothesis) -> P(entailment). The pattern of sentetik-veri/degerlendir.py with
-                    the model name in the key. V3Ranker(..., nli=OnbellekliNLI(...)).
-OnbellekliKodlayici (model, text) -> unit vector. The interface V3Ranker expects: encode, tokenizer, _cache.
-
-Note (earlier finding, sentetik-veri/sonuclar/REPORT.md): cached NLI values can differ by ~3e-5 from the uncached
-path because the neighbours in a batch differ; in rank-based fusion near-ties can swap.
-Module G measures this separately.
-"""
+"""Disk caches for the NLI and encoder calls."""
 from __future__ import annotations
 
 import pickle
@@ -58,7 +49,7 @@ class OnbellekliNLI:
 
     def on_hesapla(self, premisler, hipotezler, parca=4096, kayit_her=20):
         ciftler = [(p, h) for p in premisler for h in hipotezler if (p, h) not in self.d]
-        ciftler.sort(key=lambda k: len(k[0]) + len(k[1]))     # similar length -> little padding
+        ciftler.sort(key=lambda k: len(k[0]) + len(k[1]))
         t0 = time.time()
         for i in range(0, len(ciftler), parca):
             self.entail([k[0] for k in ciftler[i:i + parca]], [k[1] for k in ciftler[i:i + parca]])
@@ -75,9 +66,6 @@ class OnbellekliNLI:
 
 
 class OnbellekliKodlayici:
-    """Replaces the V3Ranker encoder; `_cache` is the ranker's in-memory cache (prepare() deletes description
-    chunks from it), `kalici` is written to disk."""
-
     def __init__(self, enc, model_adi: str, yol=None):
         self.enc, self.model = enc, model_adi
         self.yol = Path(yol) if yol else None

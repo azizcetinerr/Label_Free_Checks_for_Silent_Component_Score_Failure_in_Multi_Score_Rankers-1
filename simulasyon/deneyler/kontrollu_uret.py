@@ -1,14 +1,6 @@
-"""Controlled person copies (ANALIZ_PLANI §5 D, E, M). Base: the latent attributes of the first N persons of the
-saf_t1_A world. Every copy is ranked with metin_kos.py against the same listing set (saf_t1_A, 1000 listings).
+"""Controlled person copies that differ in one attribute (ANALIZ_PLANI §5 D, E, M).
 
-Experiments (copy id: "<base id>|<experiment>=<value>"):
-  doz     : number of skills m ∈ {1,2,3,4,6} (from the main topic, all listed + label form; cv_dil en)
-  mod     : same skills, all acik / ortuk / ikisi (cv_dil en)                → E and D
-  bicim   : same skills, all listed, form ∈ {etiket, es_anlam, ust, alt, yazim_hatasi}
-  dil     : same skills and modes, cv_dil ∈ {en, tr_icerik, tr_tam, es, de}   → M counterfactual
-  ilgisiz : only irrelevant fields change (age, residence, licence, text seed) → order should not change (M)
-
-    python simulasyon/deneyler/kontrollu_uret.py --n 60 --cikti simulasyon/dunya/cikti/kontrollu
+    python simulasyon/deneyler/kontrollu_uret.py --n 40 --cikti simulasyon/dunya/cikti/kontrollu
 """
 from __future__ import annotations
 
@@ -52,12 +44,11 @@ def main():
     a = ap.parse_args()
     evren = Evren()
     rnd = random.Random(a.tohum)
-    temeller = [k for k in jsonl_oku(TEMEL / "kisiler.jsonl")][: a.n]
+    temeller = jsonl_oku(TEMEL / "kisiler.jsonl")[: a.n]
     out = []
     for i, t in enumerate(temeller):
         ts = a.tohum * 100000 + i * 100
-        ana = [u for u in evren.konu[t["ana_konu"]]]
-        sec = rnd.sample(ana, 6)
+        sec = rnd.sample(evren.konu[t["ana_konu"]], 6)
         for m in (1, 2, 3, 4, 6):
             out.append(kopya(evren, t, f"doz={m}", ts + 1, cv_dil="en",
                              beceriler={u: {"mod": "acik", "bicim": "etiket"} for u in sec[:m]}))
@@ -69,11 +60,12 @@ def main():
             out.append(kopya(evren, t, f"bicim={b}", ts + 3, cv_dil="en",
                              beceriler={u: {"mod": "acik", "bicim": b} for u in bec}))
         modlu = {u: {"mod": v["mod"], "bicim": "etiket"} for u, v in t["beceriler"].items()}
+        hepsi_acik = {u: {"mod": "acik", "bicim": "etiket"} for u in bec}
         for d in ("en", "tr_icerik", "tr_tam", "es", "de"):
-            bb = modlu if d in ("en", "tr_icerik", "tr_tam") else {u: {"mod": "acik", "bicim": "etiket"} for u in bec}
+            bb = hepsi_acik if d in ("es", "de") else modlu
             out.append(kopya(evren, t, f"dil={d}", ts + 4, cv_dil=d, beceriler=bb,
                              ikamet=t["ikamet"]))
-        for r in range(3):   # irrelevant changes: only the text seed (and age/residence as well for r=2)
+        for r in range(3):
             ek = dict(cv_dil="en", beceriler=modlu)
             if r == 2:
                 ek.update(yas=min(t["yas"] + 3, 35))

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Additional runs of module M: format transformations (cached) and thread-count arms (uncached, CPU).
+# Module M runs: format transformations and thread-count arms.
 set -u
 cd "$(dirname "$0")/.."
 PY=~/miniconda3/envs/tubitak-env/bin/python

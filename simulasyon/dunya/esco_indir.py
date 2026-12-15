@@ -1,11 +1,6 @@
-"""Downloads the ESCO skill concepts for the queries of konular.py from the ESCO API and freezes them.
+"""Downloads the ESCO skill concepts for the queries of konular.py and freezes them.
 
-Output: simulasyon/dunya/esco_alt_kume.jsonl (one line per concept) + esco_alt_kume.meta.json.
-Run once; every later generation reads this file (no network). No model of the ranker is used: the concept choice
-comes from ESCO's own search ranking.
-
-    python simulasyon/dunya/esco_indir.py            # leaves an existing file untouched
-    python simulasyon/dunya/esco_indir.py --yeniden
+    python simulasyon/dunya/esco_indir.py [--yeniden]
 """
 from __future__ import annotations
 
@@ -29,12 +24,12 @@ CIKTI = BURASI / "esco_alt_kume.jsonl"
 
 def _get(yol: str, **q) -> dict:
     url = f"{API}/{yol}?" + urllib.parse.urlencode(q)
+    istek = urllib.request.Request(url, headers={"User-Agent": "research-script"})
     for deneme in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "research-script"}),
-                                        timeout=30) as r:
+            with urllib.request.urlopen(istek, timeout=30) as r:
                 return json.loads(r.read().decode("utf-8"))
-        except Exception as e:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
             if deneme == 3:
                 raise
             time.sleep(2 * (deneme + 1))
@@ -48,8 +43,8 @@ def kavram(uri: str) -> dict:
     alt = lk.get("narrowerSkill", [])
     return {
         "uri": uri,
-        "etiket": {l: (d.get("preferredLabel") or {}).get(l) for l in DILLER},
-        "alt_etiketler": {l: (d.get("alternativeLabel") or {}).get(l, []) for l in DILLER},
+        "etiket": {dil: (d.get("preferredLabel") or {}).get(dil) for dil in DILLER},
+        "alt_etiketler": {dil: (d.get("alternativeLabel") or {}).get(dil, []) for dil in DILLER},
         "aciklama": ((d.get("description") or {}).get("en") or {}).get("literal", ""),
         "ust": [{"uri": x["uri"], "etiket": x.get("title")} for x in ust],
         "alt": [{"uri": x["uri"], "etiket": x.get("title")} for x in alt[:5]],
@@ -64,7 +59,8 @@ def main():
     if CIKTI.exists() and not a.yeniden:
         print(f"{CIKTI} zaten var; --yeniden ile yeniden indirilir.")
         return
-    isler = [(k, s) for k, v in KONULAR.items() for s in v["sorgular"]] + [("genel", s) for s in GENEL_SORGULAR]
+    isler = [(k, s) for k, v in KONULAR.items() for s in v["sorgular"]]
+    isler += [("genel", s) for s in GENEL_SORGULAR]
     gorulen, satirlar = set(), []
     for konu, sorgu in isler:
         r = _get("search", text=sorgu, type="skill", language="en", limit=10)

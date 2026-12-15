@@ -1,18 +1,10 @@
-"""Module M format tests: text transformations of the PARSED text of the controlled "dil=en" copies.
-(Applied after the parser: this is the text the web sends to the ranker.) The ground truth stays the same (same person).
-
-Transformations: kucuk (all lower case), buyuk (all upper case), sira (line order reversed), birlestir (lines joined
-into one), yazim1 / yazim5 (adjacent swap or deletion in 1% / 5% of the letters), dolgu (6 long off-topic lines),
-tekrar (each line 3 times), doldurma (8 ESCO labels of a topic the person does not have, added as separate lines:
-"keyword stuffing"), maskeli (text masked with web_public/cv_maskele.py).
-The thread-count arms of the determinism test run with metin_kos.py --thread (bicim_kos.sh).
+"""Module M: format transformations of the parsed CV text of the controlled copies.
 
     python simulasyon/deneyler/bicim_uret.py --cikti simulasyon/calismalar/2026-12-12_bicim/girdi.jsonl
 """
 from __future__ import annotations
 
 import argparse
-import json
 import random
 import sys
 from pathlib import Path

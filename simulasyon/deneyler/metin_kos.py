@@ -1,10 +1,6 @@
-"""Ranker components for ready CV texts (controlled experiments: D dose-response/format, E, M, determinism).
+"""Ranker components for ready CV texts (controlled experiments).
 
-Input jsonl row: {"id", "metin", "mektup" (optional), ...}. Listings: ilanlar_hazir.pkl of a main run (same listing
-set and same listing skills). Output: records (same fields as kos.py) + sira_v3 (full v3_noL order).
-
-    python simulasyon/deneyler/metin_kos.py --girdi X.jsonl --ilan-calismasi simulasyon/calismalar/2026-12-12_saf_t1_A \\
-        --cikti Y_ara.pkl [--onbelleksiz] [--cihaz cpu|mps] [--thread 4]
+    python simulasyon/deneyler/metin_kos.py --girdi X.jsonl --ilan-calismasi <run folder> --cikti Y_ara.pkl
 """
 from __future__ import annotations
 
@@ -19,7 +15,7 @@ import pandas as pd
 
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
-from cekirdek.kos import ara_oku  # noqa: E402
+from cekirdek.kos import SAKLANAN, ara_oku  # noqa: E402
 from cekirdek.kur import onbellekleri_kaydet, siralayici_kur  # noqa: E402
 from cekirdek.siralayici import IlanTarafi, bilesenler, siralama  # noqa: E402
 from ortak import calisma_ac, jsonl_oku  # noqa: E402
@@ -53,8 +49,7 @@ def main():
             continue
         cvb = rk.cv_skills(g["metin"]) if g["metin"] else []
         b = bilesenler(it, g["metin"], cvb, g.get("mektup", ""))
-        kayit = {"id": g["id"], **{x: b[x] for x in ("m_u", "e_u", "L", "best_sim", "evidence", "cv_skills",
-                                                     "paragraflar", "en_iyi_satir")},
+        kayit = {"id": g["id"], **{x: b[x] for x in SAKLANAN},
                  "sira_v3": siralama(it, b, "v3_noL").astype("int32")}
         with open(cikti, "ab") as f:
             pickle.dump(kayit, f)

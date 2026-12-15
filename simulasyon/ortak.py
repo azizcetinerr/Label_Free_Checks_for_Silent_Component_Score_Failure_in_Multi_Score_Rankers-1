@@ -1,8 +1,4 @@
-"""Shared helpers of the simulation: paths, run folder and the config.json record.
-
-Every experiment opens simulasyon/calismalar/<date>_<name>/ with `calisma_ac(ad, tohum, args)`; config.json (seed,
-arguments, git commit, dirty files, package versions, pip freeze summary) is written into the folder.
-"""
+"""Shared helpers: paths, run folder and the config.json record."""
 from __future__ import annotations
 
 import datetime as dt
@@ -19,8 +15,6 @@ CALISMALAR = SIM / "calismalar"
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-# Production files that determine the ranker's behaviour: they may be uncommitted (on 2026-12-12
-# v3_ranker.py was not tracked), so their content hashes are recorded as well.
 URETIM_DOSYALARI = ("src/scoring/v3_ranker.py", "src/data_collection/cv_parser.py",
                     "src/skill_extraction/skill_extractor.py", "src/utils/data_cleaner.py", "config/config.yaml",
                     "web_public/app.py", "web_public/katilimci_bilgisi.py", "web_public/cv_maskele.py")
@@ -47,7 +41,7 @@ def ortam() -> dict:
     kirli = [s for s in _cmd(["git", "status", "--porcelain"]).splitlines() if s[3:].startswith(("src/", "web_public/", "config/"))]
     return {
         "git_commit": _cmd(["git", "rev-parse", "HEAD"]),
-        "uretim_kodunda_commitlenmemis_degisiklik": kirli,   # src/web_public/config: if different from the commit
+        "uretim_kodunda_commitlenmemis_degisiklik": kirli,
         "uretim_dosyasi_sha1": {f: (hashlib.sha1((KOK / f).read_bytes()).hexdigest() if (KOK / f).exists() else None)
                                 for f in URETIM_DOSYALARI},
         "python": sys.version.split()[0], "platform": platform.platform(), "paketler": surum,
@@ -56,7 +50,6 @@ def ortam() -> dict:
 
 
 def calisma_ac(ad: str, tohum, args=None, klasor: str | None = None) -> Path:
-    """Opens the run folder (reuses it if it exists: an interrupted run resumes) and writes/updates config.json."""
     yol = Path(klasor) if klasor else CALISMALAR / f"{dt.date.today().isoformat()}_{ad}"
     yol.mkdir(parents=True, exist_ok=True)
     cfg = {"ad": ad, "tohum": tohum, "baslangic": dt.datetime.now().isoformat(timespec="seconds"),

@@ -1,13 +1,4 @@
-"""Additional arm of modules B/M (pre-registration §5 B "additional arm"): what if Turkish-content CVs are machine
-translated into English?
-
-Input: the PARSED text of the controlled copies with "dil=tr_icerik" (the text the web sends to the ranker).
-Each line is translated separately (the parser's line structure is kept). The letter is not translated (v3_noL does
-not use it). Output id "<base>|dil=tr_mt"; the ground truth is that of the same person (controlled world).
-
-Model: Helsinki-NLP/opus-mt-tr-en, revision refs/pr/3 (the safetensors conversion by Hugging Face's SFconvertbot; the
-.bin weights on the main branch cannot be loaded with torch < 2.6 and the environment was not changed). Decoding: the
-model's generation_config (beam search, no sampling) -> deterministic. Model and commit are written to `mt_bilgi.json`.
+"""Machine-translation arm: translates the Turkish-content CV copies into English (Helsinki-NLP/opus-mt-tr-en).
 
     python simulasyon/deneyler/mt_uret.py --cikti simulasyon/calismalar/2026-12-13_mt/girdi.jsonl
 """

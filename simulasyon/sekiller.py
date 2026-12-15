@@ -1,9 +1,4 @@
-"""Paper/report figures (at most 3). The numbers each figure plots are written next to it as CSV (table view).
-Width: column 3.5 in / page 7.2 in; smallest text 7 pt. Colours: a validated categorical palette (blue, orange, teal);
-identity is also encoded by marker shape (contrast warning: colour alone does not carry it).
-
-    python simulasyon/sekiller.py
-"""
+"""Paper and report figures; the plotted numbers are written next to each figure as CSV."""
 from __future__ import annotations
 
 import sys
@@ -18,7 +13,7 @@ import pandas as pd  # noqa: E402
 
 SIM = Path(__file__).resolve().parent
 sys.path.insert(0, str(SIM))
-from analiz_ortak import bootstrap_ozet  # noqa: E402
+from analiz_ortak import bootstrap_ozet, dil_grubu  # noqa: E402
 
 OUT = SIM / "sekiller"
 RENK = ["#257de0", "#f47230", "#00b894"]
@@ -39,11 +34,16 @@ def _kaydet(fig, ad, veri):
     plt.close(fig)
 
 
+def agirlikli_ort(df, grup, sutunlar, agirlik):
+    return df.groupby(grup)[sutunlar + [agirlik]].apply(
+        lambda g: pd.Series({c: np.average(g[c], weights=g[agirlik]) for c in sutunlar})).reset_index()
+
+
 def sekil1():
-    """nDCG@10 (rel_beceri) by system and CV language group, 95% bootstrap CI. Halves A+B together."""
     d = pd.read_csv(SIM / "modul_D_eslestirme" / "kesif_cv_yalniz.csv")
-    d["dil_grubu"] = d["cv_dil"].map(lambda x: "en" if x in ("en", "karisik_baslik") else ("tr" if x.startswith("tr") else "es_de"))
-    sis = [("v3_noL", "v3 (web, no L)"), ("yalniz_M", "M only"), ("tfidf_cv", "TF-IDF (CV only)"), ("bm25_cv", "BM25 (CV only)")]
+    d["dil_grubu"] = d["cv_dil"].map(dil_grubu)
+    sis = [("v3_noL", "v3 (web, no L)"), ("yalniz_M", "M only"), ("tfidf_cv", "TF-IDF (CV only)"),
+           ("bm25_cv", "BM25 (CV only)")]
     rows = []
     for s, et in sis:
         for g in DIL:
@@ -67,10 +67,8 @@ def sekil1():
 
 
 def sekil2():
-    """MMR λ curve, English CVs only (as G_mmr_egrisi.csv is produced) (nDCG@10 and ILD@10 in separate panels, one-axis rule)."""
     m = pd.read_csv(SIM / "modul_D_eslestirme" / "G_mmr_egrisi.csv")
-    m = m.groupby("lambda")[["nDCG10_b", "ILD10", "n"]].apply(lambda g: pd.Series({"nDCG10_b": np.average(g["nDCG10_b"], weights=g["n"]),
-                                                       "ILD10": np.average(g["ILD10"], weights=g["n"])})).reset_index()
+    m = agirlikli_ort(m, ["lambda"], ["nDCG10_b", "ILD10"], "n")
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.1))
     for ax, c, et, j in ((axs[0], "nDCG10_b", "nDCG@10 (skill-based)", 0), (axs[1], "ILD10", "ILD@10 (diversity)", 1)):
         ax.plot(m["lambda"], m[c], color=RENK[j], lw=2, marker=ISARET[j], ms=4.5, mec="white", mew=0.6)
@@ -84,13 +82,11 @@ def sekil2():
 
 
 def sekil3():
-    """E (NLI evidence) and M (embedding similarity): AUC (present vs absent) by how the skill is written in the CV, by
-    language group."""
     a = pd.read_csv(SIM / "modul_E_kanit" / "auc_mod.csv")
-    a = a.groupby(["dil_grubu", "mod"])[["auc_E", "auc_M", "n_var"]].apply(lambda g: pd.Series({"auc_E": np.average(g["auc_E"], weights=g["n_var"]),
-                                                                    "auc_M": np.average(g["auc_M"], weights=g["n_var"]),
-                                                                    "n_var": g["n_var"].sum()})).reset_index()
-    sira = [(g, mo) for g in DIL for mo in ("acik", "ikisi", "ortuk") if ((a["dil_grubu"] == g) & (a["mod"] == mo)).any()]
+    n_var = a.groupby(["dil_grubu", "mod"])["n_var"].sum().to_numpy()
+    a = agirlikli_ort(a, ["dil_grubu", "mod"], ["auc_E", "auc_M"], "n_var").assign(n_var=n_var.astype(float))
+    sira = [(g, mo) for g in DIL for mo in ("acik", "ikisi", "ortuk")
+            if ((a["dil_grubu"] == g) & (a["mod"] == mo)).any()]
     etiket = {"acik": "listed", "ikisi": "listed + described", "ortuk": "described only"}
     fig, ax = plt.subplots(figsize=(3.5, 2.4))
     y = np.arange(len(sira))[::-1]

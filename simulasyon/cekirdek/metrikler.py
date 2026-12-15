@@ -1,8 +1,4 @@
-"""Ranking metrics. `sira` = order of listing indices; `rel` = graded relevance by index (0-3).
-
-nDCG@k uses graded gain (2^rel - 1) and an ideal built from the WHOLE list (same logic as the fix in
-sentetik-veri/degerlendir.py). Bootstrap: resampling over persons, percentile interval.
-"""
+"""Ranking metrics and bootstrap intervals (nDCG uses the ideal order of the whole list)."""
 from __future__ import annotations
 
 import numpy as np
@@ -67,7 +63,6 @@ def gini(x) -> float:
 
 
 def maruziyet(siralar, n_ilan, k=10, tur="log") -> np.ndarray:
-    """Total exposure per listing: position weight 1/log2(1+r) (first k)."""
     e = np.zeros(n_ilan)
     w = 1 / np.log2(np.arange(2, k + 2)) if tur == "log" else np.ones(k)
     for s in siralar:
@@ -76,13 +71,9 @@ def maruziyet(siralar, n_ilan, k=10, tur="log") -> np.ndarray:
 
 
 def kendall_tau(a, b, k=None) -> float:
-    """Kendall τ of two rankings on their shared first-k set (whole list if k is None)."""
     from scipy.stats import kendalltau
     a, b = np.asarray(a), np.asarray(b)
-    if k:
-        ortak = [i for i in a[:k] if i in set(b[:k])]
-    else:
-        ortak = list(a)
+    ortak = [i for i in a[:k] if i in set(b[:k])] if k else list(a)
     if len(ortak) < 2:
         return float("nan")
     pa = {int(i): r for r, i in enumerate(a)}
@@ -91,11 +82,11 @@ def kendall_tau(a, b, k=None) -> float:
 
 
 def rbo(a, b, p=0.9, k=100) -> float:
-    """Rank-biased overlap (Webber et al., 2010), truncated at k, lower bound without extrapolation."""
     a, b = list(np.asarray(a)[:k]), list(np.asarray(b)[:k])
     sa, sb, s = set(), set(), 0.0
     for d in range(1, k + 1):
-        sa.add(a[d - 1]); sb.add(b[d - 1])
+        sa.add(a[d - 1])
+        sb.add(b[d - 1])
         s += p ** (d - 1) * len(sa & sb) / d
     return float((1 - p) * s)
 
@@ -116,7 +107,6 @@ def bootstrap_ga(degerler, n=2000, tohum=2026, fn=np.nanmean) -> tuple:
 
 
 def bootstrap_fark(a, b, n=2000, tohum=2026) -> tuple:
-    """Mean of the paired difference (a - b) and its 95% CI."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     m = ~(np.isnan(a) | np.isnan(b))
     return bootstrap_ga(a[m] - b[m], n, tohum)
@@ -131,4 +121,3 @@ def tum_metrikler(sira, rel, ihlal=None, emb=None, k=10) -> dict:
     if emb is not None:
         out[f"ILD@{k}"] = ild(sira, emb, k)
     return out
-

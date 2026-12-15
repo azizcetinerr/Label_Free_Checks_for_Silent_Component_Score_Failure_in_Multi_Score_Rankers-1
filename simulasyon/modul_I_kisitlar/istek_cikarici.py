@@ -1,8 +1,6 @@
-"""Simple rule-based extractor of the hosts' requirements from listing text (no model).
+"""Rule-based extractor of age, language level and driving licence requirements from listing text.
 
-Extracted: age range, language + CEFR level, driving licence. The rules were written for EN/FR/ES/DE patterns.
-WARNING: its accuracy on the synthetic listings is optimistic (the rules were written knowing those patterns); the
-accuracy on real listings can only be given on a manually validated subset (ANALIZ_PLANI §5 I).
+Its accuracy on the synthetic listings is optimistic: the rules were written knowing those patterns.
 """
 from __future__ import annotations
 

@@ -1,5 +1,4 @@
-"""Combined summary from the metrik_kisi.csv files of the 10 pure runs: ozet/ablasyon.csv (A+B), ozet/ablasyon_yari.csv.
-Plain mean of the person-system rows (persons with a parse error excluded; their rows have the system 'HATA')."""
+"""Combined ablation summary of the 10 pure runs."""
 from __future__ import annotations
 
 import sys

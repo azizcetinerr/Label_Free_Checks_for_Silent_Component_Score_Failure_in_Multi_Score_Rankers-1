@@ -1,15 +1,4 @@
-"""Module A check (pre-registration §5 A): do the stub driver and a real Chrome (headless, file://) give the same text?
-
-20 persons of the saf_t1_A world, stratified by CV language (seed 2026). Each person's HTML is written under
-calismalar/2026-12-13_selenium/ and read in two ways: `europass_html.ayristir` (SahteSurucu) and
-`europass_html.selenium_ile_ayristir` (the production EuropassCVParser with its own _setup_driver: chromedriver via
-webdriver_manager). No network is needed (file://); chromedriver is downloaded once.
-
-Output: modul_A_ayristirici/selenium_karsilastirma.csv (per person: same text / skill list / error type, and the
-first differing line if the text differs).
-
-    python simulasyon/deneyler/selenium_karsilastir.py
-"""
+"""Module A check: do the stub driver and a real headless Chrome give the same parsed text?"""
 from __future__ import annotations
 
 import logging

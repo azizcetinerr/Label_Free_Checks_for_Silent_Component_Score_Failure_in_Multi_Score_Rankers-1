@@ -1,27 +1,8 @@
-"""Values for table cells of the manuscript that were left empty (Dec 2026). Added before review; NOT tested.
+"""Descriptive values for manuscript table cells that were empty (added before review; no new hypothesis tests).
 
-The three preregistered TalentCLEF tests (M - BM25, M - Dense, M - M_old) are unchanged. Every value written here is
-descriptive: no new hypothesis test, no new confidence interval unless stated.
+  python -m experiments.table_gaps pairs|random|mold|synthetic|all
 
-  python -m experiments.table_gaps pairs     # Table 2 / S4: postprocessed XLM-R on the 100 hand-written pairs
-  python -m experiments.table_gaps random    # Table 3(c) / S5: random lists, shared listings with the v3 first ten
-  python -m experiments.table_gaps mold      # postprocessed XLM-R inside M_old: snapshot and TalentCLEF
-  python -m experiments.table_gaps synthetic # copies the CV-only dense baseline of the synthetic worlds (computed in
-                                            # simulasyon/modul_D_eslestirme/kesif_yogun_cv.py) for the manuscript
-  python -m experiments.table_gaps all
-
-Writes experiments/out/extra/table_gaps.json (one key per subcommand; a rerun of one subcommand keeps the others).
-No existing output file is overwritten.
-
-pairs
-    Encoding as the reported run ("XLM-R, no mask (original)": xlm-roberta-base, mean over all positions including
-    padding, unnormalized). The ESCO pairs are encoded exactly as in `extra_analyses postprocess` (skill_a then
-    skill_b, one cache, distinct texts in first-seen order, batches of 64); the label-free statistics (mean, SD,
-    principal directions, whitening matrix) are estimated on those 8,000 distinct ESCO phrases with the same
-    formulas. The 100 hand-written pairs are encoded as `run.py sanity` (their own cache, skill_a then skill_b,
-    batches of 64), so that the untransformed AUC must reproduce the table's 0.438 (dim741_pair_auc.json:
-    hand_full_auc); otherwise the run stops. The ESCO AUCs of the three variants are recomputed as a second
-    check against out/extra/postprocess.json.
+Writes experiments/out/extra/table_gaps.json.
 """
 from __future__ import annotations
 
@@ -55,7 +36,6 @@ def cos_auc(a, b, y):
 
 
 def fit_postprocess(X: np.ndarray) -> dict:
-    """The three label-free transforms of extra_analyses.postprocess, statistics estimated on X (same formulas)."""
     mu, sd = X.mean(0), X.std(0)
     Xc = X - mu
     _, _, Vt = np.linalg.svd(Xc, full_matrices=False)
@@ -106,9 +86,6 @@ def stage_pairs(cfg, enc, store):
 
 
 def stage_random(cfg, store):
-    """The 10,000 random lists of run._ild_random (same seed, same draws, same listing order as stage_diagnostics);
-    for each list the number of listings shared with the first ten of the main ranking (Fused v3). The ILD of the
-    same lists is recomputed from re-encoded descriptions and must reproduce diagnostics.json."""
     from . import core
     from .encoders import make_encoder
     out = ROOT / cfg["paths"]["out_dir"]
@@ -117,10 +94,10 @@ def stage_random(cfg, store):
     df, _ = core.load_listings(cfg)
     ids = df["listing_id"].to_numpy()
     k, seed, n_lists = cfg["evaluation"]["k"], cfg["seed"], diag["ILD@10_random_lists"]["n_lists"]
-    # the encoder selected in the reported run (sanity.json is not in the repository; diagnostics.json stores it)
     enc = make_encoder(diag["v3"]["encoder"], cfg["encoders"]["batch_size"], cfg["encoders"]["device"])
     ch = cfg["encoders"]["passage_chunks"]
-    D = core.mean_chunk_embedding(enc.encode_chunked(df["description"].tolist(), "passage", ch["tokens"], ch["overlap"]))
+    chunks = enc.encode_chunked(df["description"].tolist(), "passage", ch["tokens"], ch["overlap"])
+    D = core.mean_chunk_embedding(chunks)
     pos_of = {i: p for p, i in enumerate(ids)}
     main = rk["main"]
     top = {pos_of[i] for i in rk["rankings"][main][:k]}
@@ -129,11 +106,10 @@ def stage_random(cfg, store):
     for _ in range(n_lists):
         idx = list(rng.choice(len(D), k, replace=False))
         ild.append(metrics.intra_list_diversity(idx, D, k))
-        shared.append(len(top & set(int(i) for i in idx)))
+        shared.append(len(top & {int(i) for i in idx}))
     ild, shared = np.array(ild), np.array(shared)
     ref = diag["ILD@10_random_lists"]
-    check = {q: [float(f(ild)), ref[q]] for q, f in (("median", np.median), ("p025", lambda v: np.percentile(v, 2.5)),
-                                                    ("p975", lambda v: np.percentile(v, 97.5)))}
+    check = {q: [float(np.percentile(ild, p)), ref[q]] for q, p in (("median", 50), ("p025", 2.5), ("p975", 97.5))}
     log.info(f"ILD of the random lists (recomputed, stored): {check}")
     if max(abs(a - b) for a, b in check.values()) > 1e-3:
         raise SystemExit("STOP: the random lists do not reproduce the stored ILD distribution")
@@ -148,69 +124,56 @@ def stage_random(cfg, store):
     log.info(f"shared with the main first ten: {store['random']['shared_with_main_first_ten']}")
 
 
-SIBLING = Path.home() / "Desktop" / "Tubitak_Proje1"   # the analysis checkout that holds the private/large inputs
+SIBLING = Path.home() / "Desktop" / "Tubitak_Proje1"
 
 
 def _first(*paths):
     return next((p for p in paths if p.exists()), paths[-1])
 
 
-def stage_mold(cfg, enc, store):
-    """M_old (Eq. 1: mean over a listing's skills of the best cosine with a CV skill) with the reported run's XLM-R
-    vectors, untransformed and after each of the three ESCO-fitted transforms (statistics as in `pairs`).
-    (a) Snapshot: the author's CV skills (cv_skills_used.txt of the reported run) against the stored listing skills,
-        both encoded per document in consecutive batches of 32 (the reported run's vectorizer); spread over the
-        898 listings that keep a skill after the language filter, Spearman with description length, and the
-        number of listings shared with the first ten of the main ranking (Fused v3) and of the stored M_old.
-    (b) TalentCLEF 2026 Task A (English development set): as experiments.talentclef.score_all, i.e. distinct job
-        skills sorted, then distinct CV skills sorted, one encoder cache, batches of 64; job x CV score = Eq. 1;
-        the four metrics of talentclef.query_metrics averaged over the jobs (queries). The untransformed run must
-        reproduce the stored M_old means of per_query.csv."""
-    import ast
-    from . import core
-    from .talentclef import METRICS, load_qrels, query_metrics
-    _, _, _, X, tf = esco_fit(enc)
-    tf = {"untransformed": lambda Z: Z, **tf}
-    out = ROOT / cfg["paths"]["out_dir"]
-    res = {"statistics_estimated_on": f"{len(X)} distinct ESCO phrases (as in `pairs`)",
-           "status": "added before review; descriptive systems, not tested; the preregistered M - M_old test "
-                     "uses the untransformed M_old and is unchanged"}
+def spearman(a, b):
+    return float(pd.Series(a).rank().corr(pd.Series(b).rank()))
 
-    # (a) snapshot
+
+def mean_max_cosine(query_vectors, skill_vectors):
+    return 100 * float((query_vectors @ skill_vectors.T).max(1).mean())
+
+
+def mold_snapshot(cfg, enc, transforms):
+    import ast
+
+    from . import core
+    out, sk = ROOT / cfg["paths"]["out_dir"], cfg["skills"]
     cv_file = _first(out / "cv_skills_used.txt", SIBLING / "experiments/out/cv_skills_used.txt")
-    cv_sk = [s for s in cv_file.read_text(encoding="utf-8").splitlines() if s.strip()]
+    cv_skills = [s for s in cv_file.read_text(encoding="utf-8").splitlines() if s.strip()]
     df, _ = core.load_listings(cfg)
     ids = df["listing_id"].to_numpy()
-    has = np.array([len(l) > 0 for l in df["skills"]])
-    sk = cfg["skills"]
+    has = df["skills"].map(len).to_numpy() > 0
     raw = pd.read_csv(ROOT / cfg["paths"]["listings"], encoding="utf-8-sig").drop_duplicates("link")
     raw_lists = [core.clean_skills(ast.literal_eval(x) if isinstance(x, str) else [], set(sk["stopwords"]),
                                    sk["min_length"]) for x in raw["extracted_skills"]]
     assert len(raw_lists) == len(df) and (raw["link"].to_numpy() == df["link"].to_numpy()).all()
-    L = [enc.per_listing(l) if l else None for l in raw_lists]
-    C = enc.per_listing(cv_sk)
+    listing_vectors = [enc.per_listing(skills) if skills else None for skills in raw_lists]
+    cv_vectors = enc.per_listing(cv_skills)
     rk = json.loads((out / "rankings.json").read_text())
-    S = pd.read_csv(out / "scores.csv", dtype={"listing_id": str})
-    assert S["listing_id"].equals(df["listing_id"])
-    stored = S["M_Score_Raw"].to_numpy()
+    scores = pd.read_csv(out / "scores.csv", dtype={"listing_id": str})
+    assert scores["listing_id"].equals(df["listing_id"])
+    stored = scores["M_Score_Raw"].to_numpy()
     main10 = set(rk["rankings"][rk["main"]][:10])
     old10 = set(rk["rankings"]["original_M (reported run)"][:10])
-    length = df["description"].str.len().to_numpy()
-    snap = {"cv_skills_file": str(cv_file), "n_cv_skills": len(cv_sk), "n_listings": int(len(df)),
+    snap = {"cv_skills_file": str(cv_file), "n_cv_skills": len(cv_skills), "n_listings": int(len(df)),
             "n_listings_with_skills": int(has.sum()), "main_ranking": rk["main"], "variants": {}}
-    for name, f in tf.items():
-        Cu = unit(f(C))
-        m = np.array([100 * float((unit(f(P)) @ Cu.T).max(1).mean()) if P is not None else 0.0 for P in L])
-        v = m[has]
+    for name, f in transforms.items():
+        cv = unit(f(cv_vectors))
+        m = np.array([0.0 if P is None else mean_max_cosine(unit(f(P)), cv) for P in listing_vectors])
         top = set(ids[core.order(m, ids)][:10])
         snap["variants"][name] = {
-            "sd": float(v.std(ddof=1)), "min": float(v.min()), "max": float(v.max()),
-            "spearman_with_description_length": float(pd.Series(m).rank().corr(pd.Series(length).rank())),
+            "sd": float(m[has].std(ddof=1)), "min": float(m[has].min()), "max": float(m[has].max()),
+            "spearman_with_description_length": spearman(m, df["description"].str.len().to_numpy()),
             "shared_with_main_first_ten": len(top & main10), "shared_with_stored_M_old_first_ten": len(top & old10)}
         if name == "untransformed":
             snap["check_untransformed_vs_stored_M_Score_Raw"] = {
-                "max_abs_diff": float(np.abs(m - stored).max()),
-                "spearman": float(pd.Series(m[has]).rank().corr(pd.Series(stored[has]).rank())),
+                "max_abs_diff": float(np.abs(m - stored).max()), "spearman": spearman(m[has], stored[has]),
                 "stored_sd": float(stored[has].std(ddof=1)), "stored_min": float(stored[has].min()),
                 "stored_max": float(stored[has].max())}
         log.info(f"snapshot {name}: {snap['variants'][name]}")
@@ -218,50 +181,58 @@ def stage_mold(cfg, enc, store):
                     "run's CV skill list and vectorizer call are not available; cv_skills_used.txt is the experiment's "
                     "re-extraction); compare the transformed variants with the untransformed row of this file")
     log.info(f"snapshot check: {snap['check_untransformed_vs_stored_M_Score_Raw']}")
-    res["snapshot"] = snap
+    return snap
 
-    # (b) TalentCLEF
+
+def mold_talentclef(enc, transforms):
+    from . import core
     from . import talentclef as TC
     data = _first(TC.DATA, SIBLING / "data/external/talentclef/TaskA/development/en")
     cache_dir = _first(TC.OUT / "cache", SIBLING / "experiments/out/talentclef/cache")
-    qsk = json.loads((cache_dir / "skills_queries.json").read_text())
-    csk = json.loads((cache_dir / "skills_cvs.json").read_text())
-    qrels = load_qrels(data)
-    all_q = sorted({s for l in qsk.values() for s in l})
-    all_c = sorted({s for l in csk.values() for s in l})
+    query_skills = json.loads((cache_dir / "skills_queries.json").read_text())
+    cv_skills = json.loads((cache_dir / "skills_cvs.json").read_text())
+    qrels = TC.load_qrels(data)
     cache: dict = {}
-    Q = dict(zip(all_q, enc.cached(all_q, cache)))
-    Cc = dict(zip(all_c, enc.cached(all_c, cache)))
-    perq = pd.read_csv(TC.OUT / "per_query.csv", dtype={"qid": str})
-    perq = perq[(perq["setting"] == "full_corpus") & (perq["system"] == "M_old")].set_index("qid")
-    docs = np.array(sorted(csk))
-    tc = {"data": str(data), "skills_cache": str(cache_dir), "n_queries": len(qsk), "n_cvs": len(docs),
-          "stored_M_old_means": perq[METRICS].mean().to_dict(), "variants": {}}
-    for name, f in tf.items():
-        qv = {s: v for s, v in zip(all_q, unit(f(np.stack([Q[s] for s in all_q]))))}
-        cv = {s: v for s, v in zip(all_c, unit(f(np.stack([Cc[s] for s in all_c]))))}
+    vocabularies = [sorted({s for skills in d.values() for s in skills}) for d in (query_skills, cv_skills)]
+    encoded = [np.stack(list(enc.cached(words, cache))) for words in vocabularies]
+    stored = pd.read_csv(TC.OUT / "per_query.csv", dtype={"qid": str})
+    stored = stored[(stored["setting"] == "full_corpus") & (stored["system"] == "M_old")].set_index("qid")
+    docs = np.array(sorted(cv_skills))
+    res = {"data": str(data), "skills_cache": str(cache_dir), "n_queries": len(query_skills), "n_cvs": len(docs),
+           "stored_M_old_means": stored[TC.METRICS].mean().to_dict(), "variants": {}}
+    for name, f in transforms.items():
+        qv, cv = (dict(zip(words, unit(f(Z)))) for words, Z in zip(vocabularies, encoded))
         rows = []
-        for qid in sorted(qsk):
-            qs = qsk[qid]
-            P = np.stack([qv[s] for s in qs]) if qs else None
-            sc = np.array([100 * float((P @ np.stack([cv[s] for s in csk[d]]).T).max(1).mean())
-                           if P is not None and csk[d] else 0.0 for d in docs])
-            rows.append({"qid": qid, **query_metrics(docs[core.order(sc, docs)].tolist(), qrels.get(qid, set()))})
-        T = pd.DataFrame(rows).set_index("qid")
-        tc["variants"][name] = T[METRICS].mean().to_dict()
+        for qid in sorted(query_skills):
+            P = np.stack([qv[s] for s in query_skills[qid]]) if query_skills[qid] else None
+            scores = np.array([mean_max_cosine(P, np.stack([cv[s] for s in cv_skills[d]]))
+                               if P is not None and cv_skills[d] else 0.0 for d in docs])
+            ranking = docs[core.order(scores, docs)].tolist()
+            rows.append({"qid": qid, **TC.query_metrics(ranking, qrels.get(qid, set()))})
+        per_query = pd.DataFrame(rows).set_index("qid")[TC.METRICS]
+        res["variants"][name] = per_query.mean().to_dict()
         if name == "untransformed":
-            tc["check_untransformed_max_abs_diff_per_query"] = float(
-                (T[METRICS] - perq.loc[T.index, METRICS]).abs().to_numpy().max())
-        log.info(f"TalentCLEF {name}: {tc['variants'][name]}")
-    res["talentclef"] = tc
-    store["mold"] = res
+            res["check_untransformed_max_abs_diff_per_query"] = float(
+                (per_query - stored.loc[per_query.index, TC.METRICS]).abs().to_numpy().max())
+        log.info(f"TalentCLEF {name}: {res['variants'][name]}")
+    return res
+
+
+def stage_mold(cfg, enc, store):
+    _, _, _, X, transforms = esco_fit(enc)
+    transforms = {"untransformed": lambda Z: Z, **transforms}
+    store["mold"] = {
+        "statistics_estimated_on": f"{len(X)} distinct ESCO phrases (as in `pairs`)",
+        "status": "added before review; descriptive systems, not tested; the preregistered M - M_old test "
+                  "uses the untransformed M_old and is unchanged",
+        "snapshot": mold_snapshot(cfg, enc, transforms), "talentclef": mold_talentclef(enc, transforms)}
 
 
 def stage_synthetic(store):
     src = ROOT / "simulasyon" / "modul_D_eslestirme" / "kesif_yogun_ozet.csv"
     d = pd.read_csv(src)
-    row = lambda y: d[(d["yari"].astype(str) == y) & (d["dil_grubu"] == "hepsi")].iloc[0]
-    ab, a, b = row("AB"), row("A"), row("B")
+    rows = d[d["dil_grubu"] == "hepsi"].set_index("yari")
+    ab, a, b = rows.loc["AB"], rows.loc["A"], rows.loc["B"]
     store["synthetic"] = {
         "source": str(src.relative_to(ROOT)), "n_candidates": int(ab["n"]),
         "dense_cv_text_ndcg10_pooled": float(ab["yogun_cv"]),

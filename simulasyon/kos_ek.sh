@@ -1,6 +1,5 @@
 #!/bin/bash
-# AFTER the main chain (kos_hepsi.sh): runs of the controlled copies (D/E/M) and of the determinism test (M).
-# Estimated time ~1.3 hours. Resumes where it stopped (metin_kos.py *_ara.pkl).
+# Controlled-copy and determinism runs; start after kos_hepsi.sh. Resumes where it stopped.
 set -u
 cd "$(dirname "$0")/.."
 PY=~/miniconda3/envs/tubitak-env/bin/python

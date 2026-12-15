@@ -1,17 +1,6 @@
-"""Synthetic world generator: skill universe + synthetic listings + synthetic persons (Europass CVs) + ground truth.
+"""Synthetic world generator: listings, persons (Europass CVs) and ground truth from one seed.
 
-Generated from one seed; the ground truth (which person has which skill, what each listing asks for, constraint
-violations) is written during generation. The ranker's models (mpnet, NLI, SkillNER) are NOT used here.
-
-    python simulasyon/dunya/uret_dunya.py --tohum 1 --n-ilan 1000 --n-kisi 500 --yari A --cikti simulasyon/dunya/cikti/saf_t1_A
-    python simulasyon/dunya/uret_dunya.py --tohum 1 --tur ekilmis --n-kisi 300 --ekilen 5 --yari A --cikti ...
-
-Outputs (cikti folder):
-    ilanlar_sentetik.jsonl   rows in the ranker schema (link, full_description, title, country, topics, ...)
-                             + a "dogru" field (topic, required/preferred skill URIs, requirements)
-    kisiler.jsonl            latent attributes + CV sections + text variants (cv_ayristirilmis, cv_tam, mektup)
-    uyum_dogru.parquet       every (person, listing) pair: coverage, constraint violations, topic/country/duration match, rel
-    ozet.json                counts
+    python simulasyon/dunya/uret_dunya.py --tohum 1 --n-ilan 1000 --n-kisi 500 --yari A --cikti <folder>
 """
 from __future__ import annotations
 
@@ -32,19 +21,21 @@ sys.path.insert(0, str(BURASI.parent))
 import sablonlar_metin as SM  # noqa: E402
 from konular import KONULAR  # noqa: E402
 from ortak import KOK, jsonl_oku, jsonl_yaz  # noqa: E402
-from sablonlar_beceri import ABARTI, B as BECERI_SABLON, OLUMSUZ  # noqa: E402
+from sablonlar_beceri import ABARTI, OLUMSUZ  # noqa: E402
+from sablonlar_beceri import B as BECERI_SABLON
 
 sys.path.insert(0, str(KOK / "web_public"))
-from katilimci_bilgisi import ESC_RESIDENCE  # noqa: E402  (read-only: ESC residence rule)
+from katilimci_bilgisi import ESC_RESIDENCE  # noqa: E402
 
 CEFR = ["A1", "A2", "B1", "B2", "C1", "C2", "native"]
 KONU_LISTE = list(KONULAR)
-# topic frequency in the real snapshot (IP1_output_listings_with_skills.pkl, 2026-12-12)
 KONU_AGIRLIK = {"edu": 505, "cult": 414, "socl": 398, "natr": 298, "citzn": 236, "health": 202, "discr": 127,
                 "sprt": 120, "job": 109, "migr": 81}
-AB_DISI = ["UA", "GE", "MA", "EG", "US", "RS", "AZ"]           # example countries that do not meet the ESC residence condition
-BUGUN_AY = 2026 * 12 + 11                                      # 2026-12 = month 0
-ILAN_ID0 = 900000                                              # must not collide with real listing ids
+AB_DISI_DIL = {"UA": "uk", "GE": "ka", "MA": "ar", "EG": "ar", "US": "en", "RS": "sr", "AZ": "az"}
+AB_DISI = list(AB_DISI_DIL)
+ICERIK_DILI = {"en": "en", "karisik_baslik": "en", "tr_icerik": "tr", "tr_tam": "tr", "es": "es", "de": "de"}
+BUGUN_AY = 2026 * 12 + 11
+ILAN_ID0 = 900000
 
 
 def ay_adi(m: int, dil="en") -> str:
@@ -58,7 +49,6 @@ def ay_adi(m: int, dil="en") -> str:
 
 
 def bulunma(ad: str) -> str:
-    """Turkish locative suffix (Türkiye'de, İspanya'da, Almanya'da); vowel harmony + hard consonants."""
     unlu = [c for c in ad.lower() if c in "aıoueiöü"]
     ek = "da" if unlu and unlu[-1] in "aıou" else "de"
     if ad[-1].lower() in "pçtkfhsş":
@@ -71,7 +61,6 @@ def ay_tarih(m: int) -> str:
     return f"{y}-{k + 1:02d}-28"
 
 
-# ====================================================================== skill universe
 class Evren:
     def __init__(self, yol=BURASI / "esco_alt_kume.jsonl"):
         self.k = {d["uri"]: d for d in jsonl_oku(yol)}
@@ -81,7 +70,6 @@ class Evren:
         for d in self.k.values():
             d["sablon"] = BECERI_SABLON[d["etiket"]["en"]]
         self.konu = {k: [u for u, d in self.k.items() if d["konu"] == k] for k in KONU_LISTE + ["genel"]}
-        # hierarchy: in-universe concepts that share a broader concept or where one is broader/narrower than the other
         ust = {u: {x["uri"] for x in d["ust"]} for u, d in self.k.items()}
         alt = {u: {x["uri"] for x in d["alt"]} for u, d in self.k.items()}
         self.akraba = {u: {v for v in self.k if v != u and (ust[u] & ust[v] or v in ust[u] or u in ust[v]
@@ -107,7 +95,6 @@ class Evren:
 
 
 def yazim_hatasi(rnd, s: str) -> str:
-    """Swaps / deletes / doubles one letter (inside a word)."""
     harf = [i for i, c in enumerate(s) if c.isalpha() and 0 < i < len(s) - 1]
     if not harf:
         return s
@@ -121,8 +108,6 @@ def yazim_hatasi(rnd, s: str) -> str:
 
 
 def yuzey(rnd, evren, uri, dil, bicim):
-    """The form in which the skill is written into the CV/listing text; falls back to the label if impossible.
-    (text, realized_form)"""
     if bicim == "es_anlam" and dil != "tr":
         s = evren.es_anlam(rnd, uri, dil)
         if s:
@@ -142,11 +127,8 @@ def agirlikli(rnd, d: dict):
     return rnd.choices(k, weights=[d[x] for x in k])[0]
 
 
-# ====================================================================== listings
 def ilan_uret(rnd, i, evren, yari, konu=None, zorunlu=None, metin_dili=None, uslup=None, n_zorunlu=None,
               istekler=None, kimlik=None) -> dict:
-    """One synthetic listing: ground-truth fields + text in the ranker schema. Given parameters are used as they are
-    (for the controlled listings of the modules)."""
     konu = konu or agirlikli(rnd, KONU_AGIRLIK)
     ikincil = rnd.sample([k for k in KONU_LISTE if k != konu], rnd.choice([0, 1, 1, 2]))
     if zorunlu is None:
@@ -172,7 +154,7 @@ def ilan_uret(rnd, i, evren, yari, konu=None, zorunlu=None, metin_dili=None, usl
     ist["yas_araligi"] = [18, 30] if ya < 0.80 else [18, 35] if ya < 0.88 else [18, None] if ya < 0.95 else [18, 26]
     ist["son_basvuru"] = ist["baslangic"] - rnd.randint(1, 3)
     if rnd.random() < 0.06:
-        ist["son_basvuru"] = -rnd.randint(1, 2)                 # application deadline has passed
+        ist["son_basvuru"] = -rnd.randint(1, 2)
     if istekler:
         ist.update(istekler)
     metin_dili = metin_dili or rnd.choices(["en", "fr", "es", "de"], weights=[82, 6, 6, 6])[0]
@@ -204,16 +186,21 @@ def ilan_uret(rnd, i, evren, yari, konu=None, zorunlu=None, metin_dili=None, usl
 def ilan_metni(rnd, yari, dil, uslup, konu, kurum, sehir, ulke, zor, ter, ist):
     T = SM.ILAN[dil][yari]
     konu_ad = SM.KONU_AD[dil][konu]
-    dil_ad = (lambda d: SM.DIL_AD_EN.get(d, d)) if dil == "en" else (lambda d: SM.DIL_AD_YEREL[dil].get(d, SM.DIL_AD_EN.get(d, d)))
+    dil_adlari = SM.DIL_AD_EN if dil == "en" else {**SM.DIL_AD_EN, **SM.DIL_AD_YEREL[dil]}
     baslik = T["baslik"].format(konu_cap=konu_ad.capitalize(), konu=konu_ad, sehir=sehir)
     giris = T["giris"].format(kurum=kurum, sehir=sehir, konu=konu_ad)
-    liste = lambda xs: ", ".join(xs[:-1]) + (" and " if dil == "en" else ", ") + xs[-1] if len(xs) > 1 else (xs[0] if xs else "")
+
+    def liste(xs):
+        if len(xs) < 2:
+            return "".join(xs)
+        return ", ".join(xs[:-1]) + (" and " if dil == "en" else ", ") + xs[-1]
+
     gorevler = [rnd.choice(T["gorev"]).format(b=b) for b in zor]
     istek = []
     if ter:
         istek.append(T["tercih"].format(liste=liste(ter)))
     for d, dz in ist["dil_istekleri"].items():
-        istek.append(T["dil"].format(dil=dil_ad(d), duzey=dz))
+        istek.append(T["dil"].format(dil=dil_adlari.get(d, d), duzey=dz))
     alt, ust = ist["yas_araligi"]
     istek.append(T["yas"].format(alt=alt, ust=ust) if ust else T["yas_alt"].format(alt=alt))
     if ist["ehliyet_gerekli"]:
@@ -225,177 +212,195 @@ def ilan_metni(rnd, yari, dil, uslup, konu, kurum, sehir, ulke, zor, ter, ist):
         pratik += " " + T["erisim"]
     h = T["bolum"]
     if uslup == "madde":
-        parca = [baslik, h[0], giris, h[1]] + [f"- {g}" for g in gorevler] + [h[2]] + [f"- {s}" for s in istek] + [h[3], pratik]
+        parca = [baslik, h[0], giris, h[1], *(f"- {g}" for g in gorevler),
+                 h[2], *(f"- {s}" for s in istek), h[3], pratik]
     elif uslup == "duzyazi":
         parca = [baslik, giris + " " + T["gorev_duz"].format(liste=liste(zor)), " ".join(istek), pratik]
     elif uslup == "kisa":
         parca = [baslik, T["gorev_duz"].format(liste=liste(zor)) + " " + " ".join(istek[-2:]) + " " + pratik]
-    else:   # uzun (long style)
+    else:
         parca = [baslik, h[0], giris, " ".join(rnd.sample(T["doldurma"], len(T["doldurma"]))), h[1]] + \
                 [f"- {g}" for g in gorevler] + [h[2], " ".join(istek), h[3], pratik, " ".join(T["doldurma"])]
     return "\n".join(parca), baslik
 
 
-# ====================================================================== persons
 CV_DIL_AGIRLIK = {"en": 45, "tr_icerik": 25, "tr_tam": 10, "karisik_baslik": 5, "es": 7.5, "de": 7.5}
+MEKTUP_AGIRLIK = {"yuksek": 30, "orta": 25, "ilgisiz": 15, "genel": 20, "yok": 10}
+
+
+def ikamet_sec(rnd, cv_dil) -> str:
+    if cv_dil in ("tr_icerik", "tr_tam"):
+        return "TR"
+    if cv_dil in ("es", "de"):
+        return cv_dil.upper()
+    return rnd.choice(AB_DISI) if rnd.random() < 0.10 else agirlikli(rnd, SM.ULKE_AGIRLIK)
+
+
+def diller_uret(rnd, ikamet) -> dict:
+    ana_dil = SM.ULKE_DILI.get(ikamet, AB_DISI_DIL.get(ikamet, "en"))
+    diller = {ana_dil: "native"}
+    if ana_dil != "en":
+        diller["en"] = rnd.choices(CEFR[:6], weights=[5, 10, 30, 35, 15, 5])[0]
+    if rnd.random() < 0.3:
+        ek_dil = rnd.choice(["es", "de", "fr", "it"])
+        diller.setdefault(ek_dil, rnd.choice(["A1", "A2", "B1"]))
+    return diller
+
+
+def beceriler_uret(rnd, evren, konular, cv_dil) -> dict:
+    secilen = (rnd.sample(evren.konu[konular[0]], rnd.randint(3, 6))
+               + rnd.sample(evren.konu[konular[1]], rnd.randint(0, 3))
+               + rnd.sample(evren.konu["genel"], rnd.randint(1, 3)))
+    ortuk_olabilir = ICERIK_DILI[cv_dil] in ("en", "tr")
+    beceriler = {}
+    for u in secilen:
+        mod = rnd.choices(["acik", "ortuk", "ikisi"], weights=[40, 35, 25])[0] if ortuk_olabilir else "acik"
+        bicim = rnd.choices(["etiket", "es_anlam", "ust", "alt", "yazim_hatasi"], weights=[60, 20, 8, 4, 8])[0]
+        beceriler[u] = {"mod": mod, "bicim": bicim}
+    return beceriler
 
 
 def kisi_uret(rnd, j, evren, yari, cv_dil=None, konu_tercih=None, beceriler=None, mektup_duzey=None,
               yas=None, ikamet=None) -> dict:
-    """Latent attributes. If `beceriler` is given: {uri: {"mod": acik|ortuk|ikisi, "bicim": ...}}."""
     cv_dil = cv_dil or agirlikli(rnd, CV_DIL_AGIRLIK)
     if ikamet is None:
-        if cv_dil in ("tr_icerik", "tr_tam"):
-            ikamet = "TR"
-        elif cv_dil in ("es", "de"):
-            ikamet = cv_dil.upper()
-        else:
-            ikamet = rnd.choice(AB_DISI) if rnd.random() < 0.10 else agirlikli(rnd, SM.ULKE_AGIRLIK)
+        ikamet = ikamet_sec(rnd, cv_dil)
     vatandaslik = ikamet if rnd.random() < 0.9 else rnd.choice(list(SM.ULKE_AGIRLIK) + AB_DISI)
     if yas is None:
         yas = rnd.randint(31, 35) if rnd.random() < 0.15 else rnd.randint(18, 30)
-    ana_dil = SM.ULKE_DILI.get(ikamet, {"UA": "uk", "GE": "ka", "MA": "ar", "EG": "ar", "US": "en", "RS": "sr", "AZ": "az"}.get(ikamet, "en"))
-    diller = {ana_dil: "native"}
-    if ana_dil != "en":
-        diller["en"] = rnd.choices(["A1", "A2", "B1", "B2", "C1", "C2"], weights=[5, 10, 30, 35, 15, 5])[0]
-    if rnd.random() < 0.3:
-        u = rnd.choice(["es", "de", "fr", "it"])
-        diller.setdefault(u, rnd.choice(["A1", "A2", "B1"]))
+    diller = diller_uret(rnd, ikamet)
     if konu_tercih is None:
         w = np.random.default_rng(rnd.randrange(2**32)).dirichlet([0.4] * len(KONU_LISTE))
         konu_tercih = dict(zip(KONU_LISTE, map(float, w)))
-    sirali = sorted(konu_tercih, key=konu_tercih.get, reverse=True)
+    konular = sorted(konu_tercih, key=konu_tercih.get, reverse=True)
     if beceriler is None:
-        sec = rnd.sample(evren.konu[sirali[0]], rnd.randint(3, 6)) + \
-              rnd.sample(evren.konu[sirali[1]], rnd.randint(0, 3)) + rnd.sample(evren.konu["genel"], rnd.randint(1, 3))
-        icerik_dili = {"en": "en", "karisik_baslik": "en", "tr_icerik": "tr", "tr_tam": "tr", "es": "es", "de": "de"}[cv_dil]
-        beceriler = {}
-        for u in sec:
-            mod = rnd.choices(["acik", "ortuk", "ikisi"], weights=[40, 35, 25])[0] if icerik_dili in ("en", "tr") else "acik"
-            bicim = rnd.choices(["etiket", "es_anlam", "ust", "alt", "yazim_hatasi"], weights=[60, 20, 8, 4, 8])[0]
-            beceriler[u] = {"mod": mod, "bicim": bicim}
+        beceriler = beceriler_uret(rnd, evren, konular, cv_dil)
     a0 = rnd.randint(0, 3)
     ulke_tercih_turu = rnd.choices(["fark_etmez", "hedef", "kendi"], weights=[40, 45, 15])[0]
     hedef = rnd.sample(list(SM.ULKE_AGIRLIK), rnd.randint(2, 4)) if ulke_tercih_turu == "hedef" else []
     sure = rnd.choice([(2, 6), (6, 12), (2, 12)])
-    egitim_alan = rnd.choice(SM.ALAN[sirali[0]] if rnd.random() < 0.7 else SM.ALAN["genel"])
+    egitim_alan = rnd.choice(SM.ALAN[konular[0]] if rnd.random() < 0.7 else SM.ALAN["genel"])
     derece = rnd.choices(list(SM.DERECE), weights=[15, 45, 30, 10])[0]
     return {
         "id": f"Persona {j:04d}", "cv_dil": cv_dil, "yari": yari, "yas": yas, "ikamet": ikamet,
-        "vatandaslik": vatandaslik, "diller": diller, "konu_tercih": konu_tercih, "ana_konu": sirali[0],
-        "ikinci_konu": sirali[1], "beceriler": beceriler, "ehliyet": rnd.random() < 0.55,
+        "vatandaslik": vatandaslik, "diller": diller, "konu_tercih": konu_tercih, "ana_konu": konular[0],
+        "ikinci_konu": konular[1], "beceriler": beceriler, "ehliyet": rnd.random() < 0.55,
         "musait": [a0, a0 + rnd.randint(6, 12)], "sure_tercih": list(sure), "ulke_tercih_turu": ulke_tercih_turu,
         "hedef_ulkeler": hedef, "egitim_alan": list(egitim_alan), "derece": derece,
-        "mektup_duzey": mektup_duzey or rnd.choices(["yuksek", "orta", "ilgisiz", "genel", "yok"], weights=[30, 25, 15, 20, 10])[0],
+        "mektup_duzey": mektup_duzey or agirlikli(rnd, MEKTUP_AGIRLIK),
         "zor_durum": rnd.choices([None, "olumsuz", "abarti"], weights=[85, 10, 5])[0],
     }
 
 
-def cv_yaz(rnd, kisi, evren) -> dict:
-    """Europass sections and text variants. Each item: {"bolum", "etiket"(h4/p/li), "metin", "beceriler":[uri]}."""
-    yari, cv_dil = kisi["yari"], kisi["cv_dil"]
-    ic = {"en": "en", "karisik_baslik": "en", "tr_icerik": "tr", "tr_tam": "tr", "es": "es", "de": "de"}[cv_dil]
-    sab_dil = "tr" if ic == "tr" else "en"          # language of the free-text templates (EN for the ES/DE subset)
-    C = SM.CV[yari]
-    ogeler = []
+def oge(bolum, etiket, metin, beceriler=()) -> dict:
+    return {"bolum": bolum, "etiket": etiket, "metin": metin, "beceriler": list(beceriler)}
 
-    def ekle(bolum, etiket, metin, bec=()):
-        ogeler.append({"bolum": bolum, "etiket": etiket, "metin": metin, "beceriler": list(bec)})
 
-    ulke_ad = SM.ULKE_AD.get(kisi["ikamet"], kisi["ikamet"])
-    konu_en, konu_tr = KONULAR[kisi["ana_konu"]]["ad_en"], KONULAR[kisi["ana_konu"]]["ad_tr"]
-    d_en, d_tr = SM.DERECE[kisi["derece"]]
-    k_en, k_tr = SM.KISI_DERECE[kisi["derece"]]
-    if sab_dil == "en":
-        ekle("about", "p", C["about_en"].format(yas=kisi["yas"], derece_en=k_en, ulke=ulke_ad, konu_en=konu_en))
+def hakkinda(kisi, dil) -> list:
+    ulke = SM.ULKE_AD.get(kisi["ikamet"], kisi["ikamet"])
+    konu = KONULAR[kisi["ana_konu"]]
+    derece_en, derece_tr = SM.KISI_DERECE[kisi["derece"]]
+    sablon = SM.CV[kisi["yari"]][f"about_{dil}"]
+    if dil == "en":
+        metin = sablon.format(yas=kisi["yas"], derece_en=derece_en, ulke=ulke, konu_en=konu["ad_en"])
     else:
-        ekle("about", "p", C["about_tr"].format(yas=kisi["yas"], derece_tr=k_tr, ulke_tr=bulunma(ulke_ad), konu_tr=konu_tr))
+        metin = sablon.format(yas=kisi["yas"], derece_tr=derece_tr, ulke_tr=bulunma(ulke), konu_tr=konu["ad_tr"])
+    return [oge("about", "p", metin)]
 
-    acik, ortuk = [], []
-    for u, b in kisi["beceriler"].items():
-        if b["mod"] in ("acik", "ikisi"):
-            acik.append(u)
-        if b["mod"] in ("ortuk", "ikisi"):
-            ortuk.append(u)
-    # implicit skills: sentences in the work experience / volunteering / projects sections
-    yer = {u: rnd.choices(["work", "volun", "proj"], weights=[50, 35, 15])[0] for u in ortuk}
-    kurumlar = SM.KURUMLAR_TR if sab_dil == "tr" else SM.KURUMLAR
+
+def deneyim(rnd, kisi, evren, dil, yer) -> list:
+    kurumlar = SM.KURUMLAR_TR if dil == "tr" else SM.KURUMLAR
+    out = []
     for bolum in ("work", "volun", "proj"):
-        us = [u for u in ortuk if yer[u] == bolum]
-        if bolum == "work" or us:
-            n_kayit = max(1, math.ceil(len(us) / 2))
-            for g in range(n_kayit):
-                unvan = rnd.choice(SM.IS_UNVAN[sab_dil])
-                ekle(bolum, "h4", f"{unvan}, {rnd.choice(kurumlar)}")
-                y0 = rnd.choice([2019, 2020, 2021, 2022, 2023])
-                ekle(bolum, "p", f"{y0} – {y0 + rnd.randint(1, 2)}")
-                for u in us[g * 2:(g + 1) * 2]:
-                    ekle(bolum, "p", evren.k[u]["sablon"][f"{sab_dil}_{yari}"], [u])
-    # hard case: negated/exaggerated sentence (into work experience)
-    if kisi["zor_durum"]:
-        if kisi["zor_durum"] == "olumsuz":
-            yok = [u for u in evren.k if u not in kisi["beceriler"]]
-            u = rnd.choice(yok)
-            cumle = rnd.choice(OLUMSUZ[sab_dil]).format(b=evren.etiket(u, sab_dil))
-            kisi["olumsuz_beceri"] = u
-            ekle("work", "p", cumle[0].upper() + cumle[1:], [])      # skill ABSENT: "beceriler" empty
-        else:
-            u = rnd.choice(list(kisi["beceriler"]))
-            cumle = rnd.choice(ABARTI[sab_dil]).format(b=evren.etiket(u, sab_dil))
-            kisi["abarti_beceri"] = u
-            ekle("work", "p", cumle[0].upper() + cumle[1:], [u])
-    # education
-    uni = rnd.choice(SM.UNIVERSITELER_TR if sab_dil == "tr" else SM.UNIVERSITELER)
-    alan = kisi["egitim_alan"][1 if sab_dil == "tr" else 0]
-    ekle("edu", "h4", f"{d_tr if sab_dil == 'tr' else d_en} – {alan}")
-    ekle("edu", "p", f"{uni}, {rnd.choice([2020, 2021, 2022])} – {'devam ediyor' if sab_dil == 'tr' else 'present'}")
-    # language skills (not read by the parser)
-    ad = SM.DIL_AD_TR if sab_dil == "tr" else SM.DIL_AD_EN
-    ana = [d for d, v in kisi["diller"].items() if v == "native"][0]
-    ekle("lang", "p", ("Ana dil: " if sab_dil == "tr" else "Mother tongue: ") + ad.get(ana, ana))
-    for d, v in kisi["diller"].items():
-        if v != "native":
-            ekle("lang", "p", f"{ad.get(d, d)}: {v} (Listening {v}, Reading {v}, Spoken production {v}, Writing {v})")
-    # digital skills (not read); the MS Office concept also appears here if the person has it
-    dij = rnd.sample(SM.DIJITAL, rnd.randint(2, 5))
-    ms = [u for u in kisi["beceriler"] if evren.k[u]["etiket"]["en"] == "use microsoft office"]
-    ekle("digital", "p", ", ".join(dij), ms)
-    # skills list (li)
+        beceriler = [u for u in yer if yer[u] == bolum]
+        n_kayit = math.ceil(len(beceriler) / 2)
+        if bolum == "work":
+            n_kayit = max(1, n_kayit)
+        for g in range(n_kayit):
+            unvan = rnd.choice(SM.IS_UNVAN[dil])
+            out.append(oge(bolum, "h4", f"{unvan}, {rnd.choice(kurumlar)}"))
+            yil = rnd.choice([2019, 2020, 2021, 2022, 2023])
+            out.append(oge(bolum, "p", f"{yil} – {yil + rnd.randint(1, 2)}"))
+            out += [oge(bolum, "p", evren.k[u]["sablon"][f"{dil}_{kisi['yari']}"], [u])
+                    for u in beceriler[g * 2:(g + 1) * 2]]
+    return out
+
+
+def zor_cumle(rnd, kisi, evren, dil) -> list:
+    if not kisi["zor_durum"]:
+        return []
+    if kisi["zor_durum"] == "olumsuz":
+        u = rnd.choice([u for u in evren.k if u not in kisi["beceriler"]])
+        sablonlar, sahip = OLUMSUZ, []
+    else:
+        u = rnd.choice(list(kisi["beceriler"]))
+        sablonlar, sahip = ABARTI, [u]
+    cumle = rnd.choice(sablonlar[dil]).format(b=evren.etiket(u, dil))
+    kisi[f"{kisi['zor_durum']}_beceri"] = u
+    return [oge("work", "p", cumle[0].upper() + cumle[1:], sahip)]
+
+
+def egitim(rnd, kisi, dil) -> list:
+    tr = dil == "tr"
+    universite = rnd.choice(SM.UNIVERSITELER_TR if tr else SM.UNIVERSITELER)
+    baslik = f"{SM.DERECE[kisi['derece']][tr]} – {kisi['egitim_alan'][tr]}"
+    yillar = f"{rnd.choice([2020, 2021, 2022])} – {'devam ediyor' if tr else 'present'}"
+    return [oge("edu", "h4", baslik), oge("edu", "p", f"{universite}, {yillar}")]
+
+
+def dil_becerileri(kisi, dil) -> list:
+    ad = SM.DIL_AD_TR if dil == "tr" else SM.DIL_AD_EN
+    ana = next(d for d, v in kisi["diller"].items() if v == "native")
+    out = [oge("lang", "p", ("Ana dil: " if dil == "tr" else "Mother tongue: ") + ad.get(ana, ana))]
+    out += [oge("lang", "p", f"{ad.get(d, d)}: {v} (Listening {v}, Reading {v}, Spoken production {v}, Writing {v})")
+            for d, v in kisi["diller"].items() if v != "native"]
+    return out
+
+
+def bolum_basliklari(rnd, cv_dil) -> dict:
+    if cv_dil == "tr_tam":
+        return {b: SM.BASLIK["tr"][b] for b in SM.BOLUM_SIRASI}
+    if cv_dil == "karisik_baslik":
+        return {b: SM.BASLIK["tr" if rnd.random() < 0.5 else "en"][b] for b in SM.BOLUM_SIRASI}
+    return dict(SM.BASLIK["en"])
+
+
+def cv_yaz(rnd, kisi, evren) -> dict:
+    icerik_dili = ICERIK_DILI[kisi["cv_dil"]]
+    dil = "tr" if icerik_dili == "tr" else "en"
+    C = SM.CV[kisi["yari"]]
+    beceriler = kisi["beceriler"]
+    acik = [u for u, b in beceriler.items() if b["mod"] != "ortuk"]
+    yer = {u: rnd.choices(["work", "volun", "proj"], weights=[50, 35, 15])[0]
+           for u, b in beceriler.items() if b["mod"] != "acik"}
+
+    ogeler = hakkinda(kisi, dil) + deneyim(rnd, kisi, evren, dil, yer) + zor_cumle(rnd, kisi, evren, dil)
+    ogeler += egitim(rnd, kisi, dil) + dil_becerileri(kisi, dil)
+    dijital = rnd.sample(SM.DIJITAL, rnd.randint(2, 5))
+    ofis = [u for u in beceriler if evren.k[u]["etiket"]["en"] == "use microsoft office"]
+    ogeler.append(oge("digital", "p", ", ".join(dijital), ofis))
     yazimlar = {}
     for u in acik:
-        s, g = yuzey(rnd, evren, u, ic, kisi["beceriler"][u]["bicim"])
-        yazimlar[u] = g
-        ekle("skills", "li", s, [u])
-    # certificates: at most 2 of the listed skills
-    for u in rnd.sample(acik, min(len(acik), rnd.choice([0, 1, 2]))):
-        ekle("cert", "p", C[f"cert_{sab_dil}"].format(ad=evren.etiket(u, ic)), [u])
+        metin, yazimlar[u] = yuzey(rnd, evren, u, icerik_dili, beceriler[u]["bicim"])
+        ogeler.append(oge("skills", "li", metin, [u]))
+    ogeler += [oge("cert", "p", C[f"cert_{dil}"].format(ad=evren.etiket(u, icerik_dili)), [u])
+               for u in rnd.sample(acik, min(len(acik), rnd.choice([0, 1, 2])))]
     if kisi["ehliyet"]:
-        ekle("drive", "p", "B")
-    ekle("hobby", "p", ", ".join(rnd.sample(SM.HOBILER[sab_dil], 3)))
-    ekle("comm", "p", C[f"comm_{sab_dil}"])
-    ekle("org", "p", C[f"org_{sab_dil}"])
+        ogeler.append(oge("drive", "p", "B"))
+    ogeler += [oge("hobby", "p", ", ".join(rnd.sample(SM.HOBILER[dil], 3))),
+               oge("comm", "p", C[f"comm_{dil}"]), oge("org", "p", C[f"org_{dil}"])]
+
     kisi["yuzey_bicim"] = yazimlar
     kisi["ortuk_yer"] = yer
-
-    # heading language
-    if cv_dil == "tr_tam":
-        baslik = {b: SM.BASLIK["tr"][b] for b in SM.BOLUM_SIRASI}
-    elif cv_dil == "karisik_baslik":
-        baslik = {b: SM.BASLIK["tr" if rnd.random() < 0.5 else "en"][b] for b in SM.BOLUM_SIRASI}
-    else:
-        baslik = dict(SM.BASLIK["en"])
-    kisi["basliklar"] = baslik
+    kisi["basliklar"] = bolum_basliklari(rnd, kisi["cv_dil"])
     kisi["ogeler"] = ogeler
     kisi["cv_tam"] = "\n".join(o["metin"] for b in SM.BOLUM_SIRASI for o in ogeler if o["bolum"] == b)
-    kisi["cv_ayristirilmis_beklenen"] = beklenen_ayristirma(ogeler, baslik)
+    kisi["cv_ayristirilmis_beklenen"] = beklenen_ayristirma(ogeler, kisi["basliklar"])
     kisi["mektup"] = mektup_yaz(rnd, kisi, evren)
     return kisi
 
 
 def beklenen_ayristirma(ogeler, baslik):
-    """Text that cv_parser.py would produce on the default DOM (rule: sections with the English headings 'Education and
-    training', 'Work experience', 'Skills', 'Certificates'; order edu, work, skills, cert).
-    Compared with the real parser output in module A."""
     ing = SM.BASLIK["en"]
     satir = []
     for b in ("edu", "work", "skills", "cert"):
@@ -429,7 +434,6 @@ def mektup_yaz(rnd, kisi, evren):
     return {"duzey": d, "konu": konu, "metin": metin}
 
 
-# ====================================================================== ground truth
 CEFR_I = {c: i for i, c in enumerate(CEFR)}
 
 
@@ -454,7 +458,6 @@ def kisitlar(k, ist) -> list:
 
 
 def rel_kurali(kapsama, konu_uyumu, ihlal: bool) -> int:
-    """Rule pre-registered in ANALIZ_PLANI.md §3."""
     if ihlal:
         return 0
     if kapsama >= 0.6 and konu_uyumu >= 0.5:
@@ -484,12 +487,15 @@ def uyum_satiri(k, il, evren) -> dict:
     else:
         ulke = float(d["ulke"] in k["hedef_ulkeler"])
     s0, s1 = k["sure_tercih"]
-    sure = 1.0 if s0 <= d["sure_ay"] <= s1 else max(0.0, 1 - min(abs(d["sure_ay"] - s0), abs(d["sure_ay"] - s1)) / 6)
+    sapma = 0 if s0 <= d["sure_ay"] <= s1 else min(abs(d["sure_ay"] - s0), abs(d["sure_ay"] - s1))
+    sure = max(0.0, 1 - sapma / 6)
+    mektup_uyumu = float(k["mektup"]["konu"] == d["konu"]) if k["mektup"]["konu"] else np.nan
+    tercih = sum(u in var for u in d["tercih"]) / len(d["tercih"]) if d["tercih"] else np.nan
     ih = kisitlar(k, d)
     return {"kisi": k["id"], "ilan": il["link"], "beceri_kapsama": kapsama, "beceri_kapsama_hiyerarsi": kapsama_h,
-            "tercih_kapsama": (sum(u in var for u in d["tercih"]) / len(d["tercih"])) if d["tercih"] else np.nan,
+            "tercih_kapsama": tercih,
             "kisit_ihlali": ih, "n_ihlal": len(ih), "konu_uyumu": konu_uyumu, "ulke_uyumu": ulke,
-            "sure_uyumu": sure, "mektup_konu_uyumu": float(k["mektup"]["konu"] == d["konu"]) if k["mektup"]["konu"] else np.nan,
+            "sure_uyumu": sure, "mektup_konu_uyumu": mektup_uyumu,
             "rel": rel_kurali(kapsama, konu_uyumu, bool(ih)), "rel_beceri": rel_kurali(kapsama, konu_uyumu, False)}
 
 
@@ -505,11 +511,7 @@ def uyum_tablosu(kisiler, ilanlar, evren, ciftler=None) -> pd.DataFrame:
     return df
 
 
-# ====================================================================== world
 def ekilmis_ilanlar(rnd, kisi, evren, yari, n, baslangic_id) -> list:
-    """Listings seeded for one person: three listings in the main topic with coverage 1.0 / 0.6 / 0.3 (no constraints),
-    the rest with a random topic. Constraints are chosen to suit the person so that differences come from
-    skills/topic."""
     var = list(kisi["beceriler"])
     uygun = {"dil_istekleri": {}, "yas_araligi": [18, 35], "baslangic": kisi["musait"][0] + 1,
              "son_basvuru": kisi["musait"][0], "ehliyet_gerekli": False}
@@ -527,6 +529,16 @@ def ekilmis_ilanlar(rnd, kisi, evren, yari, n, baslangic_id) -> list:
     for il in out:
         il["dogru"]["ekilen_kisi"] = kisi["id"]
     return out
+
+
+def dunya_ozeti(kisiler, ilanlar, uyum) -> dict:
+    return {"n_ilan": len(ilanlar), "n_kisi": len(kisiler), "cv_dil": Counter(k["cv_dil"] for k in kisiler),
+            "ilan_dili": Counter(il["dogru"]["metin_dili"] for il in ilanlar),
+            "ilan_konu": Counter(il["dogru"]["konu"] for il in ilanlar),
+            "rel_dagilimi": uyum["rel"].value_counts().sort_index().to_dict(),
+            "rel_beceri_dagilimi": uyum["rel_beceri"].value_counts().sort_index().to_dict(),
+            "ihlal_orani": float((uyum["n_ihlal"] > 0).mean()),
+            "ihlal_turleri": Counter(t for x in uyum["kisit_ihlali"] for t in x.split(",") if t)}
 
 
 def main():
@@ -557,13 +569,7 @@ def main():
     jsonl_yaz(out / "ilanlar_sentetik.jsonl", ilanlar)
     jsonl_yaz(out / "kisiler.jsonl", kisiler)
     uyum.to_parquet(out / "uyum_dogru.parquet", index=False)
-    ozet = {"tohum": a.tohum, "tur": a.tur, "yari": a.yari, "n_ilan": len(ilanlar), "n_kisi": len(kisiler),
-            "cv_dil": Counter(k["cv_dil"] for k in kisiler), "ilan_dili": Counter(il["dogru"]["metin_dili"] for il in ilanlar),
-            "ilan_konu": Counter(il["dogru"]["konu"] for il in ilanlar),
-            "rel_dagilimi": uyum["rel"].value_counts().sort_index().to_dict(),
-            "rel_beceri_dagilimi": uyum["rel_beceri"].value_counts().sort_index().to_dict(),
-            "ihlal_orani": float((uyum["n_ihlal"] > 0).mean()),
-            "ihlal_turleri": Counter(t for x in uyum["kisit_ihlali"] for t in x.split(",") if t)}
+    ozet = {"tohum": a.tohum, "tur": a.tur, "yari": a.yari, **dunya_ozeti(kisiler, ilanlar, uyum)}
     (out / "ozet.json").write_text(json.dumps(ozet, ensure_ascii=False, indent=2, default=int))
     print(json.dumps(ozet, ensure_ascii=False, default=int))
 

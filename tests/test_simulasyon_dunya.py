@@ -1,11 +1,10 @@
-"""Tests of the synthetic world generator (no model download).   python -m pytest tests/test_simulasyon_dunya.py"""
+"""Tests of the synthetic world generator (no model download)."""
 import random
 import re
 import sys
 from pathlib import Path
 
 import pandas as pd
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "simulasyon"))
@@ -97,4 +96,5 @@ def test_ekilmis_ilanlar_kapsama_kademeli():
     ek = U.ekilmis_ilanlar(rnd, k, EVREN, "A", 5, 800000)
     kap = [U.uyum_satiri(k, il, EVREN)["beceri_kapsama"] for il in ek[:3]]
     assert kap[0] >= kap[1] >= kap[2]
-    assert all(U.uyum_satiri(k, il, EVREN)["n_ihlal"] == 0 for il in ek[:3]) or k["ikamet"] in U.AB_DISI or k["yas"] > 35
+    ihlalsiz = all(U.uyum_satiri(k, il, EVREN)["n_ihlal"] == 0 for il in ek[:3])
+    assert ihlalsiz or k["ikamet"] in U.AB_DISI or k["yas"] > 35

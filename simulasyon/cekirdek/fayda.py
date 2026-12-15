@@ -1,4 +1,4 @@
-"""Simulated user utility (ANALIZ_PLANI §3): any constraint violation -> 0; otherwise w·(coverage, topic, country, duration)."""
+"""Simulated user utility (ANALIZ_PLANI §3): 0 if a constraint is violated, otherwise a weighted sum."""
 from __future__ import annotations
 
 import numpy as np

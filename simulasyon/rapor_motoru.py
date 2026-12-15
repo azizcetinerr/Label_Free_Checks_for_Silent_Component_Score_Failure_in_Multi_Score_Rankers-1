@@ -1,11 +1,4 @@
-"""Report numbers: every number is computed from a source file and enters a template as {{key}}.
-
-    sablonlar/*.md.sablon, sablonlar/*.tex.sablon  ->  (rapor_yaz) ->  simulasyon/<target>
-Registry: SAYILAR in rapor_sayilari.py = {key: (source file, compute(df) -> float, format)}.
-dogrula.py RECOMPUTES every number from its source, re-renders the templates and compares them exactly with the
-reports on disk; it also lists the bare numbers outside placeholders (allowed: years, configuration constants,
-section numbers).
-"""
+"""Fills the report templates with numbers computed from the source files."""
 from __future__ import annotations
 
 import re
@@ -15,7 +8,6 @@ import pandas as pd
 
 SIM = Path(__file__).resolve().parent
 SABLON = SIM / "sablonlar"
-# sablonlar/<path, "__" instead of "/">.sablon  ->  simulasyon/<path>
 HEDEF = {p.name: SIM / p.name[: -len(".sablon")].replace("__", "/") for p in sorted(SABLON.glob("*.sablon"))}
 YER = re.compile(r"\{\{([A-Za-z0-9_.\-]+)\}\}")
 
@@ -44,17 +36,7 @@ def isle(metin: str, degerler: dict, tex=False) -> str:
         if not re.fullmatch(r"-?[\d.]+%?", s):
             return s
         if tex:
-            return s.replace("%", r"\%").replace("-", "$-$", 1) if s.startswith("-") else s.replace("%", r"\%")
-        s = s.replace(".", ",").replace("-", "−", 1)              # Turkish decimal comma, minus sign
+            return s.replace("%", r"\%").replace("-", "$-$", 1)
+        s = s.replace(".", ",").replace("-", "−", 1)
         return "%" + s[:-1] if s.endswith("%") else s
     return YER.sub(r, metin)
-
-
-def rapor_yaz(sayilar: dict) -> dict:
-    d = hesapla(sayilar)
-    out = {}
-    for ad, hedef in HEDEF.items():
-        sab = SABLON / ad
-        if sab.exists():
-            out[hedef] = isle(sab.read_text(), d, tex=hedef.suffix == ".tex")
-    return out

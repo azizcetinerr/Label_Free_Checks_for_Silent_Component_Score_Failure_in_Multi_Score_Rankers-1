@@ -1,15 +1,5 @@
-"""Hand-written surface forms per skill (2026-12-12; drafted with Claude, nothing copied from listing texts).
-
-Key: the ESCO preferred English label (esco_alt_kume.jsonl). For each concept:
-    tr      Turkish explicit label (ESCO has no Turkish; translated by hand)
-    en_A, en_B, tr_A, tr_B
-            an experience sentence that implies the skill WITHOUT NAMING it (implicit skill). A and B are two
-            separate wordings (template crossover: the same experiment runs separately with the A and the B sentences).
-The ground truth of an implicit sentence is "the person has this skill"; no sentence was selected with a model.
-"""
-
+"""Hand-written surface forms per skill: Turkish label and implicit sentences in two wordings (A, B)."""
 B = {
-    # ------------------------------------------------------------------ natr
     "promote environmental awareness": dict(
         tr="çevre bilincini geliştirme",
         en_A="I ran stands at the weekly market explaining to shoppers why plastic bags harm rivers.",
@@ -58,7 +48,6 @@ B = {
         en_B="Each weekend in autumn I helped keep the walking routes of the nature reserve safe and passable.",
         tr_A="Dağ yürüyüş yollarında devrilmiş dalları temizledim, tabelaları onardım ve su tahliye basamaklarını yeniden yaptım.",
         tr_B="Sonbaharda her hafta sonu tabiat parkındaki yürüyüş yollarının güvenli ve geçilebilir kalmasına yardım ettim."),
-    # ------------------------------------------------------------------ edu
     "teach languages": dict(
         tr="dil öğretme",
         en_A="I gave English conversation classes to adults in the evenings at the public library.",
@@ -107,7 +96,6 @@ B = {
         en_B="I prepared easier and harder versions of each exercise so that every child in the mixed group could progress.",
         tr_A="Öğrencilerimden biri zorlandığında o takip edebilene kadar resimlere ve daha kısa adımlara geçtim.",
         tr_B="Karma gruptaki her çocuk ilerleyebilsin diye her alıştırmanın kolay ve zor iki sürümünü hazırladım."),
-    # ------------------------------------------------------------------ health
     "first aid": dict(
         tr="ilk yardım",
         en_A="When a runner collapsed at our charity race I kept him in the recovery position and dressed his wound until the ambulance came.",
@@ -156,7 +144,6 @@ B = {
         en_B="During the earthquake drill I was assigned to reach injured people first and stabilise them.",
         tr_A="Yerel ambulans ekibinde gönüllüyken olay yerine çoğu zaman ilk ben ulaştım ve iki kez kalp masajı yaptım.",
         tr_B="Deprem tatbikatında yaralılara ilk ulaşıp durumlarını stabilize etmekle görevlendirildim."),
-    # ------------------------------------------------------------------ cult
     "organise cultural events": dict(
         tr="kültürel etkinlik düzenleme",
         en_A="I organised a three-day street festival with local bands, a folk dance show and a craft market.",
@@ -205,7 +192,6 @@ B = {
         en_B="I negotiated joint programmes with the local theatre and the library for our exhibition.",
         tr_A="Festivalimiz ile şehir müzesi ve iki yabancı kültür enstitüsü arasındaki iletişim kişisi bendim.",
         tr_B="Sergimiz için yerel tiyatro ve kütüphaneyle ortak programlar üzerine görüşmeleri ben yürüttüm."),
-    # ------------------------------------------------------------------ sprt
     "coach during a sports competition": dict(
         tr="müsabaka sırasında antrenörlük",
         en_A="I stood on the sideline giving tactical instructions to our under-14 basketball team during league matches.",
@@ -254,7 +240,6 @@ B = {
         en_B="I took visiting volunteers on day treks through the canyon and made sure everyone got back safely.",
         tr_A="On beş kişilik grupları iki günlük dağ rotalarında götürdüm; molaları planladım ve havayı takip ettim.",
         tr_B="Misafir gönüllüleri kanyonda günübirlik yürüyüşlere çıkardım ve herkesin güvenle dönmesini sağladım."),
-    # ------------------------------------------------------------------ socl
     "social mediation": dict(
         tr="sosyal arabuluculuk",
         en_A="I helped two families in our building reach an agreement after months of quarrelling over noise.",
@@ -303,7 +288,6 @@ B = {
         en_B="I am used to working with people of very different backgrounds and adjusting how I communicate.",
         tr_A="Dokuz ülkeden gönüllüyle altı ay ortak bir evde yaşadım ve ortak akşam yemeklerimizi ben düzenledim.",
         tr_B="Çok farklı geçmişlerden insanlarla çalışmaya ve iletişim biçimimi buna göre ayarlamaya alışkınım."),
-    # ------------------------------------------------------------------ job
     "advise on career": dict(
         tr="kariyer danışmanlığı",
         en_A="I met final-year students one to one to talk about which jobs fit their studies and interests.",
@@ -352,7 +336,6 @@ B = {
         en_B="I ran a monthly meeting at the employment office on how to find work online.",
         tr_A="Genç iş arayanların ilan aramayı ve başvuru yazmayı öğrendiği grup oturumları kurdum.",
         tr_B="İş ve işçi bulma kurumunda çevrim içi iş bulma üzerine aylık bir buluşma yürüttüm."),
-    # ------------------------------------------------------------------ citzn
     "promote human rights": dict(
         tr="insan haklarını savunma",
         en_A="I organised exhibitions and school visits about the Universal Declaration with a rights organisation.",
@@ -401,7 +384,6 @@ B = {
         en_B="I studied the principles of equality and fairness and how they are applied in public policy.",
         tr_A="Tezim büyük şehirlerde konuta eşitsiz erişimin gençleri nasıl etkilediğini inceledi.",
         tr_B="Eşitlik ve hakkaniyet ilkelerini ve bunların kamu politikasında nasıl uygulandığını çalıştım."),
-    # ------------------------------------------------------------------ migr
     "support migrants to integrate in the receiving country": dict(
         tr="göçmenlerin uyumuna destek",
         en_A="I helped newly arrived families register at schools, open bank accounts and learn how local services work.",
@@ -450,7 +432,6 @@ B = {
         en_B="I made a map of free legal, medical and food services in our city for newcomers.",
         tr_A="İnsanlara hastaneye ve belediyeye eşlik ettim ve formları doldurmalarına yardım ettim.",
         tr_B="Şehrimize yeni gelenler için ücretsiz hukuk, sağlık ve gıda hizmetlerinin haritasını çıkardım."),
-    # ------------------------------------------------------------------ discr
     "support gender equality": dict(
         tr="toplumsal cinsiyet eşitliğini destekleme",
         en_A="I ran workshops for girls on coding and leadership and pushed for equal representation in our student board.",
@@ -499,7 +480,6 @@ B = {
         en_B="I wrote the rules our club follows to welcome members of every background.",
         tr_A="Derneğimizin yönetim kurulunun geçen yıl kabul ettiği fırsat eşitliği yönergesini ben hazırladım.",
         tr_B="Kulübümüzün her kesimden üyeyi kabul etmek için uyduğu kuralları ben yazdım."),
-    # ------------------------------------------------------------------ genel
     "teamwork principles": dict(
         tr="takım çalışması",
         en_A="I am used to splitting tasks fairly and helping colleagues so the whole group meets its goals.",
@@ -544,7 +524,6 @@ B = {
         tr_B="Grubumdaki herkesi alışılmadık çözümler önermeye ve denemeye teşvik ediyorum."),
 }
 
-# Templates for hard cases (module E): the skill NAME occurs but the person does NOT have the skill.
 OLUMSUZ = {
     "en": ["I have never done any {b} and have no experience with it.",
            "I would like to learn {b} in the future, but I have not tried it yet.",
@@ -553,7 +532,6 @@ OLUMSUZ = {
            "İleride {b} öğrenmek istiyorum ama henüz denemedim.",
            "Kız kardeşim {b} alanında çalışıyor; ben sadece ondan duydum."],
 }
-# Exaggeration/claim (module E): the skill name occurs, the person HAS the skill, but there is no evidence sentence
 ABARTI = {
     "en": ["I am a world-class expert in {b}.", "Nobody is better than me at {b}."],
     "tr": ["{b} konusunda dünya çapında uzmanım.", "{b} konusunda benden iyisi yok."],

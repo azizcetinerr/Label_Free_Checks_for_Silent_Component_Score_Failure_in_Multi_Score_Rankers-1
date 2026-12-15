@@ -54,6 +54,7 @@ def main():
         axes[1].axhline(v, color=MUTED, linewidth=0.8, linestyle=(0, (3, 2)), zorder=1)
         axes[1].text(1.02, v, f"{name}\n{v:.3f}", transform=axes[1].get_yaxis_transform(), ha="left",
                      va="center", fontsize=7, color=MUTED, clip_on=False)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT)
     print(f"written {OUT}")
 

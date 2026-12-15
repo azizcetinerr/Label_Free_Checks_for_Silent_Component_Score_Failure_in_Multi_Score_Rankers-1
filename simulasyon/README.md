@@ -1,8 +1,7 @@
 # simulasyon — FAIR-PASS'i doğru cevabı bilinen sentetik verilerle ölçme
 
 Sonuçlar: **`OZET_REPORT.md`** (8 soru, sayılarıyla) ve modül klasörlerindeki `REPORT.md`'ler. Ön-kayıt ve sapmalar:
-`ANALIZ_PLANI.md`. Olası hatalar ve iyileştirme önerileri: `BULGULAR.md`. İngilizce makale bölümü taslağı:
-`makale_taslak_sentetik.tex` (ana .tex'e eklenmedi). Şekiller: `sekiller/` (PNG + PDF + çizilen sayılar CSV).
+`ANALIZ_PLANI.md`. Olası hatalar ve iyileştirme önerileri: `BULGULAR.md`. Şekiller: `sekiller/` (PNG + PDF + çizilen sayılar CSV).
 Üretim kodu (`src/`, `web_public/`, `config/`) değiştirilmez; sıralayıcı dışarıdan, modeller enjekte edilerek çağrılır.
 
 ```

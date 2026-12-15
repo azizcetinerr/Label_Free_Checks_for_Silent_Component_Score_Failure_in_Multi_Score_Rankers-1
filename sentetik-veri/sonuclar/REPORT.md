@@ -52,4 +52,3 @@ SkillNER Türkçe CV'den en fazla 3 beceri çıkarıyor (medyan 1; %37'sinde hi�
 - `sonuclar_tohum_havuz.csv`: 1980 satır, CV başına metrikler.
 - `oynaklik_ozet.csv`, `havuz_AB_farki.csv`, `tohum_sd_karsilastirma.csv`, `ilk10_jaccard.csv`, `ilk10_alan_ici_alanlar_arasi.csv`, `lift_gurultu.csv`, `lift_alan_havuz_tablo.csv`.
 - `belirlenimcilik.csv` (iki önbelleksiz çalışma), `onbellek_dogrulama.csv` (önbellekli vs önbelleksiz).
-- `makale_sentetik_bolum.tex`: makale için İngilizce taslak (protokol, sonuçlar, tablo, şekiller, sınırlar); `.tex`'e eklenmedi.

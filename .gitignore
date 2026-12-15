@@ -98,3 +98,10 @@ experiments/out/talentclef/*
 # Portal API response of 4 February 2026 (public listing data), input of experiments/snapshot_compare
 !outputs/api_cache.json
 .yedek_*/
+
+# Manuscript files stay local
+WileyDesign/
+*.tex
+*.tex.sablon
+*.bib
+experiments/table_gaps_tex.py

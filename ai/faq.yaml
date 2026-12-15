@@ -1,0 +1,828 @@
+# Her madde: id, baslik {tr, en} (SSS sayfasındaki başlık), sorular (TR + EN varyantlar), cevap {tr, en}.
+# Cevap sitenin seçili dilinde gösterilir. Cevapta [metin](https://...) yazılırsa tıklanabilir link olur
+# (yalnızca https:// ya da /kvkk gibi site içi yollar; geri kalan her şey düz metin).
+# Varyant eklemek için: python tools/varyant_uret.py (Local-Ai/Ollama varsa) → elden geçir → buraya ekle.
+# Değişiklikten sonra: python faq_esik.py  (faq_test.yaml'daki soruların hepsi doğru eşleşmeli)
+
+# ============================================================== SİTE / ARAŞTIRMA
+- id: sistem_nedir
+  baslik:
+    tr: "Bu site ne işe yarıyor?"
+    en: "What does this site do?"
+  sorular:
+    - "Bu site ne?"
+    - "Bu sistem ne işe yarıyor?"
+    - "Burası ne?"
+    - "Bu uygulama ne yapıyor?"
+    - "FAIR-PASS nedir?"
+    - "Nasıl çalışıyor?"
+    - "What is this site?"
+    - "What does this system do?"
+    - "What is FAIR-PASS?"
+    - "How does it work?"
+  cevap:
+    tr: "FAIR-PASS bir araştırma prototipi. Europass CV'ndeki becerileri Avrupa Gençlik Portalı'ndaki gönüllülük ilanlarıyla karşılaştırır ve ilanları sana uygunluk sırasına göre listeler.\nKullanımı: Europass paylaşım linkini yapıştır → Analiz et → birkaç dakika sonra sıralı listeyi gör → istersen ilanları 👍/👎 ile değerlendir."
+    en: "FAIR-PASS is a research prototype. It compares the skills in your Europass CV with volunteering listings on the European Youth Portal and lists them in order of fit.\nHow to use it: paste your Europass sharing link → Analyze → after a few minutes see the ranked list → optionally rate the listings with 👍/👎."
+- id: adil_ne_demek
+  baslik:
+    tr: "FAIR-PASS'teki \"adil\" ne demek?"
+    en: "What does \"fair\" mean in FAIR-PASS?"
+  sorular:
+    - "Adil ne demek?"
+    - "Fair ne anlama geliyor?"
+    - "Sıralama adil mi?"
+    - "Neden benzer ilanlar arka arkaya gelmiyor?"
+    - "Çeşitlilik ne demek?"
+    - "What does fair mean?"
+    - "Is the ranking fair?"
+    - "Why aren't similar listings shown together?"
+  cevap:
+    tr: "Sıralama yalnızca en yüksek skoru değil çeşitliliği de gözetir: ilk 20 sırada birbirine çok benzeyen ilanlar yığılmasın diye, ilan metinleri birbirine çok benzeyenlerden biri biraz aşağı alınır (uygunluk %70, çeşitlilik %30 ağırlıkla). Yaş ve cinsiyet sıralamada hiç kullanılmaz."
+    en: "The ranking looks at variety as well as the highest score: so that very similar listings do not pile up in the first 20 positions, one of two listings with very similar texts is moved down a little (70% fit, 30% variety). Age and gender are never used in the ranking."
+- id: yapay_zeka
+  baslik:
+    tr: "Yapay zekâ kullanıyor musunuz?"
+    en: "Do you use artificial intelligence?"
+  sorular:
+    - "Yapay zeka mı kullanıyor?"
+    - "ChatGPT mi kullanıyorsunuz?"
+    - "Bu bir yapay zeka mı?"
+    - "Hangi modeller kullanılıyor?"
+    - "Is this AI?"
+    - "Do you use ChatGPT?"
+    - "Which models do you use?"
+  cevap:
+    tr: "Becerileri çıkarmak ve karşılaştırmak için doğal dil işleme modelleri kullanılıyor: beceri çıkarımı için SkillNER, beceri ve ilan metni benzerliği için çok dilli bir cümle modeli (multilingual MPNet), CV'nin bir beceriyi destekleyip desteklemediği için bir doğal dil çıkarımı modeli. CV'n bir sohbet botuna ya da dış bir yapay zekâ servisine gönderilmez.\nBu yardım kutusu da bir sohbet botu değil; sorunu hazır sık sorulan sorularla eşleştirir."
+    en: "Natural language processing models are used to extract and compare skills: SkillNER for skill extraction, a multilingual sentence model (multilingual MPNet) for skill and listing similarity, and a natural language inference model to check whether your CV supports a skill. Your CV is not sent to a chatbot or an external AI service.\nThis help box is not a chatbot either; it matches your question to prepared frequently asked questions."
+- id: asistan
+  baslik:
+    tr: "Bu yardım kutusuna neler sorabilirim?"
+    en: "What can I ask this help box?"
+  sorular:
+    - "Sana ne sorabilirim?"
+    - "Bu asistan ne işe yarıyor?"
+    - "Neden sorumu cevaplamıyorsun?"
+    - "Bana proje önerebilir misin?"
+    - "What can I ask you?"
+    - "Why didn't you answer my question?"
+  cevap:
+    tr: "Site, Europass, veriler ve analiz süreci hakkındaki soruları cevaplıyorum. Sana uygun projeleri ben önermiyorum; onlar analizden sonra sonuç sayfasında listelenir. Soruna cevap bulamazsan tüm sorulara SSS sayfasından bakabilirsin. Lütfen kişisel bilgi yazma."
+    en: "I answer questions about the site, Europass, your data and the analysis process. I don't recommend projects myself; they are listed on the results page after the analysis. If I can't answer, see all questions on the FAQ page. Please don't write personal information."
+- id: ucret
+  baslik:
+    tr: "Ücretli mi?"
+    en: "Does it cost anything?"
+  sorular:
+    - "Europass ücretli mi?"
+    - "Europass için para ödemem gerekiyor mu?"
+    - "Europass ücretsiz mi?"
+    - "Bu site ücretli mi?"
+    - "Site bedava mı?"
+    - "Para ödemem gerekiyor mu?"
+    - "Is Europass free?"
+    - "Do I have to pay for Europass?"
+    - "Is this site free?"
+    - "Does it cost anything?"
+  cevap:
+    tr: "Hayır. Hem bu site hem de Europass ücretsizdir; Europass Avrupa Birliği'nin herkese ücretsiz sunduğu bir hizmettir ([europass.europa.eu](https://europass.europa.eu/tr)). Avrupa Dayanışma Programı gönüllülüklerinde de masrafların büyük bölümü AB tarafından karşılanır."
+    en: "No. Both this site and Europass are free; Europass is a free service offered by the European Union to everyone ([europass.europa.eu](https://europass.europa.eu/en)). For European Solidarity Corps volunteering, most costs are also covered by the EU."
+- id: kayit_gerekli
+  baslik:
+    tr: "Bu siteye üye olmam gerekiyor mu?"
+    en: "Do I need to register on this site?"
+  sorular:
+    - "Üye olmam gerekiyor mu?"
+    - "Bu siteye kayıt olmalı mıyım?"
+    - "Hesap açmam lazım mı?"
+    - "Şifre gerekiyor mu?"
+    - "Do I need to register?"
+    - "Do I need an account on this site?"
+  cevap:
+    tr: "Hayır. Bu sitede hesap ya da şifre yok; yalnızca Europass paylaşım linkine ihtiyacın var. Tekrar geldiğinde seni tanımak için sonuç sayfasında verilen katılımcı kodu yeterli."
+    en: "No. There is no account or password on this site; you only need your Europass sharing link. To recognise you when you come back, the participant code shown on the results page is enough."
+- id: mobil
+  baslik:
+    tr: "Telefondan kullanabilir miyim?"
+    en: "Can I use it on my phone?"
+  sorular:
+    - "Telefondan kullanabilir miyim?"
+    - "Mobilde çalışıyor mu?"
+    - "Tabletten girebilir miyim?"
+    - "Can I use it on my phone?"
+    - "Does it work on mobile?"
+  cevap:
+    tr: "Evet, güncel bir tarayıcıyla telefondan ya da tabletten de kullanabilirsin. Europass paylaşım linkini telefonda kopyalayıp buraya yapıştırman yeterli."
+    en: "Yes, you can use it on a phone or tablet with an up-to-date browser. Just copy your Europass sharing link on your phone and paste it here."
+- id: dil
+  baslik:
+    tr: "Site hangi dillerde? CV'm hangi dilde olmalı?"
+    en: "Which languages? What language should my CV be in?"
+  sorular:
+    - "Türkçe mi İngilizce mi?"
+    - "Türkçe soru sorabilir miyim?"
+    - "Site Türkçe mi?"
+    - "Dili nasıl değiştiririm?"
+    - "CV'm Türkçe olabilir mi?"
+    - "CV'nin dili ne olmalı?"
+    - "Europass'ı hangi dilde doldurmalıyım?"
+    - "Hangi dilleri destekliyor?"
+    - "Which languages are supported?"
+    - "How do I change the language?"
+    - "How do I switch the site language?"
+    - "Siteyi İngilizceye nasıl geçiririm?"
+    - "Can my CV be in Turkish?"
+    - "What language should my CV be in?"
+  cevap:
+    tr: "Site Türkçe ve İngilizce; dili sağ üstteki düğmeyle değiştirebilirsin. İlanların çoğu portaldan İngilizce geldiği ve beceri çıkarımı İngilizce metinde en iyi çalıştığı için Europass CV'ni İngilizce doldurman önerilir. Europass'ta aynı profilin farklı dillerde sürümlerini oluşturabilirsin. Profilinin bölüm başlıkları İngilizce değilse analiz yapılmaz ve İngilizce sürümü istenir; başlıklar İngilizce ama içerik başka dildeyse liste yine gösterilir, o dildeki ilanlar başa alınır ve isabetin düşebileceği uyarısı çıkar."
+    en: "The site is available in Turkish and English; switch with the button at the top right. Most listings come from the portal in English and skill extraction works best on English text, so filling in your Europass CV in English is recommended. Europass lets you create versions of your profile in several languages. If your profile's section headings are not in English, no analysis is made and the English version is requested; if the headings are English but the content is in another language, the list is still shown, listings in that language are moved to the top and a warning says the ranking may be less accurate."
+- id: kim_yapiyor
+  baslik:
+    tr: "Bu araştırmayı kim yürütüyor?"
+    en: "Who runs this research?"
+  sorular:
+    - "Bu araştırmayı kim yapıyor?"
+    - "Araştırmayı kim yürütüyor?"
+    - "Siteyi kim geliştirdi?"
+    - "Who developed this?"
+    - "Size nasıl ulaşırım?"
+    - "İletişim bilgisi nerede?"
+    - "Who is behind this project?"
+    - "How can I contact you?"
+  cevap:
+    tr: "Bu araştırma Kırşehir Ahi Evran Üniversitesi'nde Dr. Öğr. Üyesi Ayla Kayabaş yürütücülüğünde, Aziz Muammer Çetiner tarafından yürütülüyor. İletişim: cetiner.aziz1@gmail.com. Ayrıntılar: [KVKK Aydınlatma Metni](/kvkk)"
+    en: "This research is carried out at Kırşehir Ahi Evran University by Aziz Muammer Çetiner, with Asst. Prof. Ayla Kayabaş as principal investigator. Contact: cetiner.aziz1@gmail.com. Details: [Privacy Notice](/kvkk)"
+
+# ============================================================== EUROPASS
+- id: europass_nedir
+  baslik:
+    tr: "Europass nedir?"
+    en: "What is Europass?"
+  sorular:
+    - "Europass nedir?"
+    - "Europass"
+    - "Europass ne demek?"
+    - "Europass ne işe yarıyor?"
+    - "Europass profili nedir?"
+    - "What is Europass?"
+    - "What is a Europass profile?"
+  cevap:
+    tr: "Europass, Avrupa Birliği'nin ücretsiz özgeçmiş (CV) ve beceri profili hizmetidir. Becerilerini, eğitimini ve deneyimlerini tek bir çevrimiçi profilde tutarsın. Bu sistem ilanları o profildeki becerilerle karşılaştırır. Ayrıntılar: [Europass profili](https://europass.europa.eu/tr/europass-araclari/europass-profili)"
+    en: "Europass is the European Union's free CV and skills profile service. You keep your skills, education and experience in one online profile. This system compares the listings with the skills in that profile. More: [The Europass profile](https://europass.europa.eu/en/europass-tools/europass-profile)"
+- id: europass_olustur
+  baslik:
+    tr: "Europass hesabım yok, nasıl oluştururum?"
+    en: "I don't have Europass. How do I create it?"
+  sorular:
+    - "Europass profilim yok"
+    - "Europass hesabım yoksa ne yapmalıyım?"
+    - "Europass hesabı nasıl açılır?"
+    - "Europass hesabı oluşturmak istiyorum"
+    - "Europass'a nasıl kayıt olurum?"
+    - "Europass olmadan kullanabilir miyim?"
+    - "EU Login nedir?"
+    - "I don't have a Europass profile"
+    - "How do I create a Europass account?"
+    - "How do I register for Europass?"
+    - "Can I use it without Europass?"
+  cevap:
+    tr: "[europass.europa.eu](https://europass.europa.eu/tr) adresine git → \"Europass'ımı oluştur\" → bir EU Login hesabı aç (e-posta ve şifre; ücretsiz) → profilini doldur. Ardından profilinden paylaşım linki oluşturup buraya yapıştır. Sistem şu an yalnızca Europass paylaşım linkiyle çalışıyor."
+    en: "Go to [europass.europa.eu](https://europass.europa.eu/en) → \"Create my Europass\" → open an EU Login account (e-mail and password; free) → fill in your profile. Then create a sharing link from your profile and paste it here. The system currently works only with a Europass sharing link."
+- id: europass_giris
+  baslik:
+    tr: "Europass'a giriş yapamıyorum"
+    en: "I can't log in to Europass"
+  sorular:
+    - "Europass'a giriş yapamıyorum"
+    - "EU Login şifremi unuttum"
+    - "Europass sitesine giremiyorum"
+    - "Onay e-postası gelmedi"
+    - "I can't log in to Europass"
+    - "I forgot my EU Login password"
+    - "I didn't get the confirmation e-mail"
+  cevap:
+    tr: "Europass girişi EU Login hesabıyla yapılır. Şifreni unuttuysan EU Login giriş sayfasındaki \"Şifremi unuttum\" bağlantısını kullan; onay e-postası gelmediyse istenmeyen e-posta klasörüne bak. Diğer giriş sorunları için: [Europass SSS](https://europass.europa.eu/en/faq). Bu sitenin kendisinde giriş ya da şifre yok."
+    en: "You log in to Europass with an EU Login account. If you forgot your password, use \"Forgot your password\" on the EU Login page; if the confirmation e-mail didn't arrive, check your spam folder. For other login problems: [Europass FAQ](https://europass.europa.eu/en/faq). This site itself has no login or password."
+- id: europass_doldur
+  baslik:
+    tr: "Europass profilimi nasıl doldurmalıyım?"
+    en: "How should I fill in my Europass profile?"
+  sorular:
+    - "Europass profilimi nasıl doldurmalıyım?"
+    - "Hangi bölümleri doldurmam gerekiyor?"
+    - "Profilime ne yazmalıyım?"
+    - "Europass'ıma ne yazmalıyım?"
+    - "Daha iyi sonuç için ne yapmalıyım?"
+    - "How should I fill in my Europass profile?"
+    - "What should I write in my profile?"
+    - "What should I put in my profile?"
+    - "How can I get better results?"
+  cevap:
+    tr: "Sistem profilindeki metinden becerileri çıkarıyor, bu yüzden ne kadar ayrıntılı yazarsan eşleşme o kadar iyi olur. Özellikle Beceriler, İş deneyimi, Gönüllülük, Eğitim ve Dil becerileri bölümlerini doldur; deneyimlerinde ne yaptığını ve hangi becerileri kullandığını kısa cümlelerle anlat. İngilizce doldurman önerilir."
+    en: "The system extracts skills from the text in your profile, so the more detail you give, the better the match. Fill in especially the Skills, Work experience, Volunteering, Education and Language skills sections; describe briefly what you did and which skills you used. Filling it in English is recommended."
+- id: europass_link
+  baslik:
+    tr: "Europass paylaşım linkini nasıl alırım?"
+    en: "How do I get my Europass sharing link?"
+  sorular:
+    - "Europass linkini nasıl alırım?"
+    - "Profil linki nerede?"
+    - "Paylaşım linki nasıl oluşturulur?"
+    - "Europass profilimi nasıl paylaşırım?"
+    - "Linki nereden bulurum?"
+    - "How do I get my Europass link?"
+    - "How can I share my Europass profile?"
+    - "Where is the sharing link?"
+  cevap:
+    tr: "Europass hesabına gir → profilini aç → \"Profili paylaş\" (Share profile) → paylaşım linki oluştur ve süresini seç → linki kopyalayıp buraya yapıştır. Link europa.eu/europass/... ile başlar. Yardım: [Europass profilimi paylaşma](https://europass.europa.eu/me/node/570)"
+    en: "Log in to Europass → open your profile → \"Share profile\" → create a shareable link and choose how long it is valid → copy it and paste it here. The link starts with europa.eu/europass/... Help: [Sharing my Europass profile](https://europass.europa.eu/me/node/570)"
+- id: link_hata
+  baslik:
+    tr: "Linkim kabul edilmiyor, ne yapmalıyım?"
+    en: "My link is not accepted. What should I do?"
+  sorular:
+    - "Linkim kabul edilmiyor"
+    - "Geçersiz link hatası alıyorum"
+    - "Link çalışmıyor"
+    - "Link hata veriyor"
+    - "Link yanlış diyor"
+    - "My link is not accepted"
+    - "It says invalid link"
+    - "The link doesn't work"
+  cevap:
+    tr: "Şunları kontrol et: (1) Profil sayfanın adresini değil, \"Profili paylaş\" ile oluşturduğun paylaşım linkini yapıştır; europa.eu/europass ile başlamalı. (2) Linkin süresi dolmamış olmalı; dolduysa yeni bir link oluştur. (3) Linki eksiksiz kopyaladığından emin ol. Sorun sürerse sayfanın altındaki anketten bize bildir."
+    en: "Check that: (1) you paste the sharing link created with \"Share profile\", not the address of your profile page; it should start with europa.eu/europass. (2) The link has not expired; if it has, create a new one. (3) You copied the whole link. If it still fails, let us know through the survey at the bottom of the page."
+- id: link_sil
+  baslik:
+    tr: "Paylaştığım linki sonra silebilir miyim?"
+    en: "Can I delete the shared link later?"
+  sorular:
+    - "Linki sonra silebilir miyim?"
+    - "Paylaştığım linki iptal edebilir miyim?"
+    - "Link ne kadar süre geçerli?"
+    - "Linkin süresini nasıl ayarlarım?"
+    - "Can I delete the link later?"
+    - "How long is the link valid?"
+  cevap:
+    tr: "Evet. Linkin ne kadar geçerli olacağını oluştururken sen seçersin ve Europass'ta istediğin an devre dışı bırakabilirsin. Analiz bittikten sonra linki silmen sonuçlarını etkilemez."
+    en: "Yes. You choose how long the link is valid when you create it, and you can disable it in Europass at any time. Deleting the link after the analysis does not affect your results."
+- id: link_guvenli
+  baslik:
+    tr: "Linkimi paylaşmak güvenli mi?"
+    en: "Is it safe to share my link?"
+  sorular:
+    - "Linkimi paylaşmak güvenli mi?"
+    - "Linkimi kim görüyor?"
+    - "Linkimi saklıyor musunuz?"
+    - "Profilimi kim görebilir?"
+    - "Is it safe to share my link?"
+    - "Do you store my link?"
+    - "Who can see my profile?"
+  cevap:
+    tr: "Linkin yalnızca analiz sırasında profilini okumak için kullanılır ve kaydedilmez. Kayıtlarda adın, e-postan, telefonun ya da linkin yer almaz. İstersen analizden sonra linki Europass'ta silebilirsin."
+    en: "Your link is used only to read your profile during the analysis and is not recorded. Your name, e-mail, phone number and link do not appear in the records. You can delete the link in Europass after the analysis if you like."
+- id: neden_pdf_yok
+  baslik:
+    tr: "Neden PDF/Word ya da LinkedIn kabul edilmiyor?"
+    en: "Why not PDF, Word or LinkedIn?"
+  sorular:
+    - "Neden PDF yükleyemiyorum?"
+    - "CV'mi dosya olarak yükleyebilir miyim?"
+    - "PDF kabul ediyor musunuz?"
+    - "Word dosyası yükleyebilir miyim?"
+    - "LinkedIn profilimi kullanabilir miyim?"
+    - "Can I upload my CV as a PDF?"
+    - "Why can't I upload a file?"
+    - "Can I use my LinkedIn profile?"
+  cevap:
+    tr: "Sistem Europass profilinin sabit, düzenli yapısını okuyor; serbest biçimli PDF/Word dosyalarından ya da başka sitelerden beceriler güvenilir biçimde çıkarılamıyor. Ayrıca herkesin aynı yapıda CV vermesi araştırmanın karşılaştırılabilir olması için gerekli. Europass profilini birkaç dakikada oluşturabilirsin: [europass.europa.eu](https://europass.europa.eu/tr)"
+    en: "The system reads the fixed, structured format of the Europass profile; skills cannot be extracted reliably from free-form PDF/Word files or other sites. Having everyone's CV in the same structure also keeps the research comparable. You can create a Europass profile in a few minutes: [europass.europa.eu](https://europass.europa.eu/en)"
+- id: mektup
+  baslik:
+    tr: "Motivasyon mektubu gerekiyor mu?"
+    en: "Do I need a motivation letter?"
+  sorular:
+    - "Motivasyon mektubunu neden istiyorsunuz?"
+    - "Mektup zorunlu mu?"
+    - "Motivasyon mektubu yazmam gerekiyor mu?"
+    - "Niyet mektubu lazım mı?"
+    - "Do I need a motivation letter?"
+    - "Is the letter mandatory?"
+  cevap:
+    tr: "Hayır. Bu site şu an yalnızca Europass profilini kullanıyor; motivasyon mektubu istemiyor. Bir ilana başvurduğunda portal senden ayrıca mektup isteyebilir; Europass'ın mektup aracıyla hazırlayabilirsin."
+    en: "No. This site currently uses only your Europass profile and does not ask for a motivation letter. When you apply to a listing, the portal may ask for a letter separately; you can prepare one with the Europass cover letter tool."
+
+# ============================================================== ANALİZ VE SONUÇLAR
+- id: analiz_suresi
+  baslik:
+    tr: "Analiz ne kadar sürüyor?"
+    en: "How long does the analysis take?"
+  sorular:
+    - "Analiz ne kadar sürüyor?"
+    - "Neden bu kadar uzun sürüyor?"
+    - "Sonuçlar ne zaman çıkar?"
+    - "Sırada bekliyorum ne demek?"
+    - "Takıldı mı?"
+    - "How long does the analysis take?"
+    - "Why is it taking so long?"
+    - "Is it stuck?"
+  cevap:
+    tr: "Genellikle birkaç dakika. Sunucu yeni açıldıysa modeller belleğe yüklenirken ya da sırada başka analizler varsa daha uzun sürer; ilerleme yüzdesini, sıradaki yerini ve tahmini bekleme süresini ekranda görürsün. Yüzde bir süre değişmese de işlem sürüyordur. Sayfayı açık tut; tarayıcı izin verirse bitince bildirim gelir. Bekleme süresi araştırmadaki arama süresine sayılmaz."
+    en: "Usually a few minutes. It takes longer when the server has just started and is loading its models, or when other analyses are queued; you can see the progress percentage, your place in the queue and the estimated wait on the screen. Even if the percentage doesn't change for a while, it is still working. Keep the page open; if your browser allows it, you get a notification when it finishes. The waiting time does not count as search time in the research."
+- id: sayfa_kapat
+  baslik:
+    tr: "Analiz sırasında sayfayı kapatırsam ne olur?"
+    en: "What happens if I close the page during the analysis?"
+  sorular:
+    - "Sayfayı kapatırsam ne olur?"
+    - "Başka sekmeye geçebilir miyim?"
+    - "Sayfayı yenilersem analiz durur mu?"
+    - "What happens if I close the page?"
+    - "Can I switch to another tab?"
+    - "If I refresh, will the analysis stop?"
+  cevap:
+    tr: "Başka sekmeye geçebilirsin; bitince bildirim gelir. Ama sayfayı kapatır ya da yenilersen sonuçlara giden bağlantıyı kaybedersin ve analizi yeniden başlatman gerekir."
+    en: "You can switch to another tab; you'll be notified when it finishes. But if you close or refresh the page, you lose the way to your results and need to start the analysis again."
+- id: hata
+  baslik:
+    tr: "Hata aldım ya da analiz tamamlanmadı"
+    en: "I got an error or the analysis didn't finish"
+  sorular:
+    - "Hata aldım"
+    - "Analiz tamamlanmadı"
+    - "Bir hata oluştu diyor"
+    - "Sonuç gelmedi"
+    - "I got an error"
+    - "The analysis did not finish"
+    - "Something went wrong"
+  cevap:
+    tr: "Önce linkinin geçerli olduğunu (süresinin dolmadığını) kontrol et ve tekrar dene. Sunucu yoğunsa birkaç dakika sonra denemek de işe yarar. Sorun sürerse hata ekranındaki kısa ankette \"Hata aldım\" seçeneğini işaretle; böylece sorunu görebiliriz."
+    en: "First check that your link is valid (not expired) and try again. If the server is busy, trying again a few minutes later also helps. If it keeps failing, tick \"I got an error\" in the short survey on the error screen so that we can see the problem."
+- id: skorlar
+  baslik:
+    tr: "Skorlar ne anlama geliyor?"
+    en: "What do the scores mean?"
+  sorular:
+    - "Skorlar ne anlama geliyor?"
+    - "M ve E skorları nedir?"
+    - "M S R skorları nedir?"
+    - "İlanlar nasıl sıralanıyor?"
+    - "Puanlar neye göre hesaplanıyor?"
+    - "Final skoru nedir?"
+    - "Sonuçlar ne kadar güvenilir?"
+    - "How reliable are the results?"
+    - "What do the scores mean?"
+    - "How are the listings ranked?"
+    - "What is the final score?"
+  cevap:
+    tr: "M (beceri eşleşmesi): ilanın istediği becerilerin CV'ndeki becerilerle ne kadar karşılandığı; az önemli, her ilanda geçen beceriler daha az ağırlık taşır. E (CV'de kanıt): CV metninin bu becerilere sahip olduğunu ne kadar desteklediği. Final: M ve E'nin birleşik sıra yüzdeliği (M %71, E %29 ağırlıkla); 100 en uygun demek. Hepsi 0–100 arasıdır."
+    en: "M (skill match): how well the skills the listing asks for are covered by the skills in your CV; common skills that appear in every listing carry less weight. E (evidence in CV): how strongly your CV text supports having those skills. Final: the combined percentile rank of M and E (weights 71% / 29%); 100 means the best fit. All range from 0 to 100."
+- id: sonuc_alakasiz
+  baslik:
+    tr: "Önerilen ilanlar bana uygun değil, neden?"
+    en: "The suggested listings don't fit me. Why?"
+  sorular:
+    - "Önerilen ilanlar alakasız"
+    - "Neden bu ilanlar çıktı?"
+    - "Sonuçlar bana uygun değil"
+    - "Listede ilgimi çeken ilan yok"
+    - "The results are irrelevant"
+    - "Why did I get these listings?"
+    - "None of the listings fit me"
+  cevap:
+    tr: "Sıralama yalnızca Europass profilinde yazanlara dayanır; profilde az beceri varsa eşleşme zayıf kalır. Profiline becerilerini ve deneyimlerini daha ayrıntılı ekleyip yeniden dene. Uygun bulmadığın ilanlara 👎 ver: hem araştırmamıza yardımcı olur hem de kodunla tekrar geldiğinde o ilanlar listenin sonuna iner."
+    en: "The ranking is based only on what is written in your Europass profile; if it lists few skills, matching stays weak. Add your skills and experience in more detail and try again. Give 👎 to listings that don't fit: it helps our research, and when you come back with your code those listings move to the end of the list."
+- id: ilanlar_nereden
+  baslik:
+    tr: "İlanlar nereden geliyor?"
+    en: "Where do the listings come from?"
+  sorular:
+    - "İlanlar nereden geliyor?"
+    - "Hangi projeler listeleniyor?"
+    - "Kaç ilan var?"
+    - "Projeler nereden geliyor?"
+    - "İlanlar güncel mi?"
+    - "Where do the listings come from?"
+    - "How many listings are there?"
+    - "Are the listings up to date?"
+  cevap:
+    tr: "İlanlar Avrupa Gençlik Portalı'ndaki güncel gönüllülük fırsatlarından otomatik olarak alınır ve düzenli olarak yenilenir; bu yüzden aynı CV ile farklı günlerde biraz farklı sonuç görebilirsin. Tüm ilanlar: [Avrupa Gençlik Portalı – Gönüllülük](https://youth.europa.eu/go-abroad/volunteering/opportunities_en)"
+    en: "Listings are taken automatically from current volunteering opportunities on the European Youth Portal and refreshed regularly, so the same CV can give slightly different results on different days. All listings: [European Youth Portal – Volunteering](https://youth.europa.eu/go-abroad/volunteering/opportunities_en)"
+- id: tum_ilanlar
+  baslik:
+    tr: "Sadece 10 ilan mı gösteriliyor?"
+    en: "Are only 10 listings shown?"
+  sorular:
+    - "Neden sadece 10 ilan var?"
+    - "Diğer ilanları nasıl görürüm?"
+    - "Tüm sonuçları görebilir miyim?"
+    - "Why only 10 listings?"
+    - "How do I see more listings?"
+  cevap:
+    tr: "Önce en uygun 10 ilan gösterilir. Sonuç sayfasının altındaki \"İlgili tüm projeleri göster\" düğmesiyle senin için ilgili bulunan diğer ilanları da görebilirsin."
+    en: "The 10 best-matching listings are shown first. Use the \"Show all relevant projects\" button at the bottom of the results page to see the other listings found relevant for you."
+- id: basvuru
+  baslik:
+    tr: "Bir ilana nasıl başvururum?"
+    en: "How do I apply to a listing?"
+  sorular:
+    - "İlana nasıl başvururum?"
+    - "Başvuruyu buradan mı yapacağım?"
+    - "Bu site benim yerime başvuruyor mu?"
+    - "Projeye nasıl katılırım?"
+    - "How do I apply?"
+    - "Does this site apply for me?"
+    - "How do I join a project?"
+  cevap:
+    tr: "Bu site başvuru yapmaz, yalnızca sıralama gösterir. İlanın altındaki \"Proje ayrıntılarını gör\" ile portaldaki ilana git; başvuru Avrupa Dayanışma Programı hesabınla (EU Login) portal üzerinden yapılır: [Avrupa Dayanışma Programı](https://youth.europa.eu/solidarity_en)"
+    en: "This site does not apply for you; it only shows a ranking. Use \"View project details\" under a listing to open it on the portal; you apply there with your European Solidarity Corps account (EU Login): [European Solidarity Corps](https://youth.europa.eu/solidarity_en)"
+- id: esc_nedir
+  baslik:
+    tr: "Avrupa Dayanışma Programı nedir?"
+    en: "What is the European Solidarity Corps?"
+  sorular:
+    - "Avrupa Dayanışma Programı nedir?"
+    - "ESC nedir?"
+    - "Gönüllülük masraflarını kim karşılıyor?"
+    - "Kimler gönüllü olabilir?"
+    - "What is the European Solidarity Corps?"
+    - "Who can volunteer?"
+    - "Who pays for volunteering?"
+  cevap:
+    tr: "Avrupa Dayanışma Programı (European Solidarity Corps), 18–30 yaş arası gençlerin Avrupa'da ve dışında topluma yarar sağlayan projelerde gönüllü olmasını sağlayan bir AB programıdır (insani yardım gönüllülüğünde üst sınır 35). Masrafların büyük bölümü, sigorta dahil, AB tarafından karşılanır. Ayrıntılar: [Avrupa Dayanışma Programı](https://youth.europa.eu/solidarity_en)"
+    en: "The European Solidarity Corps is an EU programme that lets young people aged 18–30 volunteer in projects that benefit communities in Europe and beyond (up to 35 for humanitarian aid volunteering). Most costs, including insurance, are covered by the EU. More: [European Solidarity Corps](https://youth.europa.eu/solidarity_en)"
+- id: sonuc_kaydet
+  baslik:
+    tr: "Sonuçlarımı kaydedebilir miyim?"
+    en: "Can I save my results?"
+  sorular:
+    - "Sonuçlarımı kaydedebilir miyim?"
+    - "Sonuçlara sonra tekrar bakabilir miyim?"
+    - "Listeyi indirebilir miyim?"
+    - "Can I save my results?"
+    - "Can I see my results later?"
+  cevap:
+    tr: "Sonuç sayfası geçicidir ve kalıcı olarak saklanmaz; ilgini çeken ilanların bağlantılarını not al. Daha sonra katılımcı kodunla gelip \"Önceki CV'mle listemi yenile\" seçeneğiyle güncel listeyi tekrar alabilirsin."
+    en: "The results page is temporary and not stored permanently; note down the links of the listings you like. Later you can come back with your participant code and get an updated list with \"Refresh my list with my previous CV\"."
+- id: oy_vermek
+  baslik:
+    tr: "👍/👎 düğmeleri ne işe yarıyor?"
+    en: "What do the 👍/👎 buttons do?"
+  sorular:
+    - "Beğen beğenme butonları ne işe yarıyor?"
+    - "Oy vermem gerekiyor mu?"
+    - "👍 👎 ne demek?"
+    - "İlanlara oy vermek neyi değiştirir?"
+    - "What do the thumbs up and down buttons do?"
+    - "Do I have to vote?"
+  cevap:
+    tr: "👍/👎 isteğe bağlıdır ama araştırmamız için çok değerlidir: önerilerin gerçekten uygun olup olmadığını bu oylarla ölçüyoruz. Kodunla tekrar gelirsen 👎 verdiğin ilanlar listenin sonuna iner."
+    en: "👍/👎 are optional but very valuable for our research: we use these votes to measure whether the recommendations really fit. If you come back with your code, listings you marked 👎 move to the end of the list."
+- id: anket
+  baslik:
+    tr: "Sondaki anket zorunlu mu?"
+    en: "Is the survey at the end mandatory?"
+  sorular:
+    - "Anket zorunlu mu?"
+    - "Anketi doldurmam gerekiyor mu?"
+    - "Anket cevaplarım ne olacak?"
+    - "Is the survey mandatory?"
+    - "Do I have to fill in the survey?"
+  cevap:
+    tr: "Hayır, isteğe bağlıdır ve yaklaşık 10 saniye sürer. Cevaplar anonim kaydedilir ve araştırmada yalnızca toplu sayılar olarak kullanılır. Yoruma kişisel bilgi yazma."
+    en: "No, it is optional and takes about 10 seconds. Answers are recorded anonymously and used in the research only as aggregate numbers. Please don't write personal information in the comment."
+
+# ============================================================== TEKRAR GELME
+- id: katilimci_kodu
+  baslik:
+    tr: "Katılımcı kodu nedir?"
+    en: "What is the participant code?"
+  sorular:
+    - "Katılımcı kodu nedir?"
+    - "Kod ne işe yarıyor?"
+    - "Daha önce geldim kodumu nereden bulurum?"
+    - "Kodu nereye yazacağım?"
+    - "Kodum nerede?"
+    - "What is the participant code?"
+    - "What is the code for?"
+  cevap:
+    tr: "Katılımcı kodu, sonuç sayfasında verilen kısa bir koddur (ör. K7F-29Q). Tekrar geldiğinde \"Hayır, daha önce geldim\"i seçip kodu girersen ziyaretin öncekiyle bağlanır: yaş/cinsiyet tekrar sorulmaz ve 👎 verdiğin ilanlar listenin sonuna iner. Verilerinin silinmesini isterken de bu kodu kullanırsın."
+    en: "The participant code is a short code shown on the results page (e.g. K7F-29Q). When you come back, choose \"No, I have been here before\" and enter it: your visit is linked to the earlier one, age/gender are not asked again and listings you marked 👎 move to the end. You also use it to ask for your data to be deleted."
+- id: kod_kayip
+  baslik:
+    tr: "Kodumu kaybettim"
+    en: "I lost my code"
+  sorular:
+    - "Kodumu kaybettim"
+    - "Kodumu unuttum"
+    - "Kodum yok ne yapmalıyım?"
+    - "Kodumu nasıl geri alırım?"
+    - "I lost my code"
+    - "I forgot my code"
+  cevap:
+    tr: "Aynı tarayıcıdan geliyorsan kod genellikle otomatik doldurulur. Değilse güvenlik nedeniyle kodu geri veremiyoruz, çünkü seni tanımlayan başka bir bilgi tutmuyoruz. \"Evet, ilk kez geliyorum\"u seçip yeni katılımcı olarak devam edebilirsin."
+    en: "If you come from the same browser, the code is usually filled in automatically. Otherwise we cannot give it back, because we keep no other information that identifies you. Choose \"Yes, first time\" and continue as a new participant."
+- id: eski_cv_yenile
+  baslik:
+    tr: "\"Önceki CV'mle listemi yenile\" ne demek?"
+    en: "What does \"Refresh my list with my previous CV\" mean?"
+  sorular:
+    - "Önceki CV ile yenile ne demek?"
+    - "Linki tekrar girmem gerekiyor mu?"
+    - "Eski CV'mle tekrar bakabilir miyim?"
+    - "Önceki CV seçeneği neden pasif?"
+    - "Do I have to enter my link again?"
+    - "Why is the previous CV option disabled?"
+  cevap:
+    tr: "Kodunla geldiğinde linkini yeniden girmeden, önceki ziyaretinde saklanan maskelenmiş CV metninle güncel ilanları tekrar karşılaştırır. Önceki ziyaretinde CV metni saklanamadıysa seçenek pasif görünür; o zaman \"Bilgilerimi güncelle\"yi seçip linkini yeniden gir."
+    en: "When you come back with your code, it compares the current listings again with the masked CV text kept from your earlier visit, without entering your link. If no CV text could be kept on your earlier visit, the option is disabled; then choose \"Update my information\" and enter your link again."
+- id: cv_guncelle
+  baslik:
+    tr: "CV'mi güncelledim, ne yapmalıyım?"
+    en: "I updated my CV. What should I do?"
+  sorular:
+    - "CV'mi güncelledim"
+    - "Europass profilimi değiştirdim"
+    - "Bilgilerimi nasıl güncellerim?"
+    - "I updated my CV"
+    - "How do I update my information?"
+  cevap:
+    tr: "\"Hayır, daha önce geldim\" → kodunu gir → \"Bilgilerimi güncelle\"yi seç ve Europass linkini yeniden yapıştır. Liste güncel profiline göre hazırlanır; önceki 👎 oyların yine dikkate alınır."
+    en: "Choose \"No, I have been here before\" → enter your code → \"Update my information\" and paste your Europass link again. The list is built from your updated profile; your earlier 👎 votes are still taken into account."
+
+# ============================================================== KATILIM VE VERİLER
+- id: yas_cinsiyet_neden
+  baslik:
+    tr: "Yaşımı ve cinsiyetimi neden soruyorsunuz?"
+    en: "Why do you ask my age and gender?"
+  sorular:
+    - "Yaşımı neden soruyorsunuz?"
+    - "Yaş aralığı neden isteniyor?"
+    - "Cinsiyetimi neden soruyorsunuz?"
+    - "Yaş ve cinsiyet zorunlu mu?"
+    - "Yaşımı söylemek zorunda mıyım?"
+    - "Why do you ask my age?"
+    - "Why do you ask my gender?"
+  cevap:
+    tr: "İkisi de isteğe bağlıdır; \"Belirtmek istemiyorum\" seçebilirsin. Katılımcı grubunu tanımlamak ve sistemin farklı gruplara eşit davranıp davranmadığını kontrol etmek için kullanılır. Sıralamayı hiçbir şekilde etkilemez."
+    en: "Both are optional; you can choose \"Prefer not to say\". They are used to describe the participants and to check whether the system treats different groups equally. They do not affect the ranking in any way."
+- id: yas_18
+  baslik:
+    tr: "Neden 18 yaş şartı var?"
+    en: "Why must I be 18 or older?"
+  sorular:
+    - "18 yaşından küçükler katılabilir mi?"
+    - "Neden 18 yaş şartı var?"
+    - "17 yaşındayım katılabilir miyim?"
+    - "18 yaş onayı neden?"
+    - "Can I take part if I am under 18?"
+    - "Why must I be 18?"
+  cevap:
+    tr: "Bu araştırma yalnızca 18 yaş ve üstü katılımcılara açıktır. Avrupa Dayanışma Programı gönüllülükleri de 18 yaşında başlar."
+    en: "This study is open only to participants aged 18 or over. European Solidarity Corps volunteering also starts at 18."
+- id: yas_30_ustu
+  baslik:
+    tr: "30 yaşından büyüğüm, katılabilir miyim?"
+    en: "I'm over 30. Can I take part?"
+  sorular:
+    - "30 yaşından büyüğüm katılabilir miyim?"
+    - "Yaş sınırı var mı?"
+    - "35 yaşındayım kullanabilir miyim?"
+    - "Yaşım 30'dan büyük"
+    - "Is there an age limit?"
+    - "I am over 30, can I take part?"
+  cevap:
+    tr: "Araştırmaya 18 yaş üstü herkes katılabilir. Ancak listelenen Avrupa Dayanışma Programı gönüllülükleri genellikle 18–30 yaş arası içindir (insani yardımda 35'e kadar); başvurmadan önce ilanın koşullarına bak."
+    en: "Anyone aged 18 or over can take part in the study. However, the European Solidarity Corps volunteering listed here is usually for ages 18–30 (up to 35 for humanitarian aid); check the listing's conditions before applying."
+- id: iki_onay
+  baslik:
+    tr: "Neden iki onay kutusu var?"
+    en: "Why are there two consent boxes?"
+  sorular:
+    - "Neden iki tane onay kutusu var?"
+    - "Onay kutusunu işaretlemek zorunlu mu?"
+    - "Aynı şeyi neden iki kez soruyorsunuz?"
+    - "Zorunlu kutu ne demek?"
+    - "Do I have to tick the consent box?"
+    - "Why are there two consent boxes?"
+  cevap:
+    tr: "Biri araştırma onayı, diğeri yaş onayı. İlki araştırmaya katılmayı ve maskelenmiş CV metnin dahil verilerinin araştırma için işlenmesini kabul ettiğin açık rıza kutusu; ayrıntılar kutunun içindeki \"Hangi veriler kaydediliyor?\" bölümünde. İkincisi 18 yaşında veya daha büyük olduğunu onaylar. Kodunla tekrar geldiğinde yalnızca ilki sorulur. İsteğe bağlı olan sadece yaş aralığı ve cinsiyet."
+    en: "One is the research consent, the other is the age confirmation. The first is the explicit consent box: you agree to take part and to your data, including your masked CV text, being processed for research; details are under \"What is recorded?\" inside the box. The second confirms you are 18 or older. When you come back with your code, only the first is asked. Only age range and gender are optional."
+- id: cv_saklama
+  baslik:
+    tr: "CV metnim saklanıyor mu? Adım görünür mü?"
+    en: "Is my CV text kept? Will my name show?"
+  sorular:
+    - "CV metnim saklanıyor mu?"
+    - "CV'm saklanıyor mu?"
+    - "CV'mi neden saklıyorsunuz?"
+    - "CV'm saklanırsa adım görünür mü?"
+    - "Maskeleme nedir?"
+    - "If my CV is kept, will my name be visible?"
+    - "What does masking mean?"
+  cevap:
+    tr: "Evet, CV metninin bir kopyası araştırma verisi olarak saklanır; ama saklanmadan önce kişi adları, e-posta adresleri, telefon numaraları ve linkler otomatik olarak [KİŞİ], [EPOSTA], [TELEFON], [LINK] etiketleriyle değiştirilir. Kurum adları ve tarihler kalır. Bu metin hangi CV içeriklerinin daha iyi eşleştiğini incelemek ve tekrar geldiğinde \"Önceki CV'mle listemi yenile\" seçeneği için kullanılır. CV metinleri kamuyla paylaşılmaz."
+    en: "Yes, a copy of your CV text is kept as research data; but before it is stored, person names, e-mail addresses, phone numbers and links are automatically replaced with the tags [KİŞİ] (person), [EPOSTA] (e-mail), [TELEFON] (phone) and [LINK]. Organisation names and dates remain. The text is used to study which CV contents match better and for \"Refresh my list with my previous CV\" when you come back. CV texts are never shared publicly."
+- id: veri_saklama
+  baslik:
+    tr: "Hangi veriler, ne kadar süre saklanıyor?"
+    en: "What data is kept, and for how long?"
+  sorular:
+    - "Verilerim ne kadar saklanıyor?"
+    - "Bilgilerimi kim görüyor?"
+    - "Verilerim güvende mi?"
+    - "Kişisel verilerim ne olacak?"
+    - "Ne kaydediliyor?"
+    - "Veriler paylaşılacak mı?"
+    - "How long is my data stored?"
+    - "Who can see my information?"
+    - "What do you record?"
+    - "Will the data be shared?"
+  cevap:
+    tr: "Kaydedilenler: maskelenmiş CV metnin (adlar, e-postalar, telefonlar ve linkler silinmiş), isteğe bağlı yaş/cinsiyet bilgin ve bekleme sırasında isteğe bağlı cevapladığın sorular, rastgele bir tarayıcı kimliği ve katılımcı kodu, bekleme ve analiz süresi, gösterilen liste, sonuç sayfasındaki tıklamaların ve orada geçirdiğin süre, 👍/👎 oyların ve anket cevapların. Klavyeden yazdıkların, adın, e-postan, IP adresin ve Europass linkin kaydedilmez. Veriler en fazla 5 yıl saklanır; kamuyla yalnızca kimliksizleştirilmiş olarak paylaşılır, CV metinleri hiç paylaşılmaz. Ayrıntılar: [KVKK Aydınlatma Metni](/kvkk)"
+    en: "Recorded: your masked CV text (names, e-mails, phones and links removed), your optional age/gender and the optional questions you answer while waiting, a random browser ID and participant code, queue and analysis time, the list shown, your clicks and time spent on the results page, your 👍/👎 votes and survey answers. What you type, your name, e-mail, IP address and Europass link are not recorded. Data are kept for at most 5 years and shared publicly only in de-identified form; CV texts are never shared. Details: [Privacy Notice](/kvkk)"
+- id: veri_yeri
+  baslik:
+    tr: "Verilerim nerede saklanıyor? Yurt dışına aktarılıyor mu?"
+    en: "Where is my data stored? Is it transferred abroad?"
+  sorular:
+    - "Verilerim nerede saklanıyor?"
+    - "Veriler hangi sunucuda?"
+    - "Verilerim yurt dışına aktarılıyor mu?"
+    - "Verilerim hangi ülkede tutuluyor?"
+    - "In which country is my data kept?"
+    - "Hugging Face nedir?"
+    - "Where is my data stored?"
+    - "Is my data transferred abroad?"
+  cevap:
+    tr: "Veriler uygulamanın sunucusunda ve Hugging Face (ABD) üzerindeki, yalnızca araştırma ekibinin erişebildiği özel bir veri deposunda saklanır. Bu yüzden yurt dışına aktarılır; aktarım KVKK'nın 9. maddesine göre standart sözleşmeyle yapılır ve Kişisel Verileri Koruma Kurumu'na bildirilir. Ayrıntılar: [KVKK Aydınlatma Metni](/kvkk)"
+    en: "Data are stored on the application's server and in a private repository on Hugging Face (USA) that only the research team can access. They are therefore transferred abroad; the transfer is made under a standard contract under Article 9 of the KVKK and notified to the Personal Data Protection Authority. Details: [Privacy Notice](/kvkk)"
+- id: cerez
+  baslik:
+    tr: "Çerez kullanıyor musunuz?"
+    en: "Do you use cookies?"
+  sorular:
+    - "Çerez kullanıyor musunuz?"
+    - "Cookie var mı?"
+    - "Beni takip ediyor musunuz?"
+    - "Do you use cookies?"
+    - "Are you tracking me?"
+  cevap:
+    tr: "Yalnızca sitenin çalışması için gerekli birkaç çerez var: rastgele bir tarayıcı kimliği, katılımcı kodun ve dil tercihin. Reklam ya da başka sitelerde izleme çerezi kullanılmaz."
+    en: "Only a few cookies needed for the site to work: a random browser ID, your participant code and your language choice. No advertising or cross-site tracking cookies are used."
+- id: kvkk
+  baslik:
+    tr: "Verilerim KVKK'ya uygun işleniyor mu?"
+    en: "Is my data processed in line with data protection law?"
+  sorular:
+    - "KVKK"
+    - "KVKK kapsamında verilerim nasıl işleniyor?"
+    - "KVKK aydınlatma metni nerede?"
+    - "Kişisel verilerin korunması kanununa uygun mu?"
+    - "KVKK kapsamındaki haklarım neler?"
+    - "Hangi yasal dayanakla veri topluyorsunuz?"
+    - "Is this GDPR compliant?"
+    - "What is the legal basis for processing my data?"
+    - "What are my rights under KVKK?"
+  cevap:
+    tr: "Veriler 6698 sayılı KVKK'ya uygun olarak, açık rızana dayanarak ve yalnızca araştırma amacıyla işlenir. Veri sorumlusu araştırma ekibidir; veriler en fazla 5 yıl saklanır ve standart sözleşmeyle yurt dışındaki özel bir depoda (Hugging Face) tutulur. Bilgi alma, düzeltme, silme ve rızanı geri alma haklarına sahipsin. Tam metin: [KVKK Aydınlatma Metni](/kvkk)"
+    en: "Data are processed in line with the Turkish data protection law (KVKK, Law No. 6698), based on your explicit consent and only for research. The research team is the data controller; data are kept for at most 5 years and stored in a private repository abroad (Hugging Face) under a standard contract. You have the right to access, correction, deletion and to withdraw consent. Full text: [Privacy Notice](/kvkk)"
+- id: veri_silme
+  baslik:
+    tr: "Verilerimin silinmesini nasıl isterim?"
+    en: "How can I have my data deleted?"
+  sorular:
+    - "Verilerimi nasıl sildirebilirim?"
+    - "Verilerimin silinmesini istiyorum"
+    - "Katılımdan çekilebilir miyim?"
+    - "Kayıtlarım silinebilir mi?"
+    - "How can I delete my data?"
+    - "Can I withdraw from the study?"
+  cevap:
+    tr: "Katılım gönüllüdür; sayfayı istediğin an kapatabilirsin. Kayıtlarının silinmesi için sonuç sayfasında verilen katılımcı kodunu cetiner.aziz1@gmail.com adresine göndermen yeterli; en geç 30 gün içinde sonuçlandırılır. Adını tutmadığımız için kod olmadan hangi kayıtların sana ait olduğunu bilemeyiz. Ayrıntılar: [KVKK Aydınlatma Metni](/kvkk)"
+    en: "Participation is voluntary; you can close the page at any time. To have your records deleted, send the participant code shown on the results page to cetiner.aziz1@gmail.com; it will be handled within 30 days at the latest. Since we don't keep your name, we cannot tell which records are yours without the code. Details: [Privacy Notice](/kvkk)"
+
+- id: europass_baslik_dili
+  baslik:
+    tr: "\"Europass profilin İngilizce değil\" uyarısı aldım"
+    en: "I got \"Your Europass profile is not in English\""
+  sorular:
+    - "Europass profilin İngilizce değil diyor"
+    - "Neden sonuç vermedi profilim İngilizce değil dedi"
+    - "Profilim Türkçe, ne yapmalıyım?"
+    - "Europass profilim Almanca, ne yapmalıyım?"
+    - "Başlıklar İngilizce değil hatası"
+    - "It says my Europass profile is not in English"
+    - "My profile is in another language, what should I do?"
+    - "My Europass profile is in German, what should I do?"
+  cevap:
+    tr: "Sistem Europass bölümlerini (Education and training, Work experience, Skills…) İngilizce başlıklarından tanıyor. Profilin başka dildeyse CV'ni okuyamıyoruz; yanlış bir liste göstermemek için öneri verilmez. Çözüm: Europass'ta profilinin İngilizce sürümünü oluştur (ya da dilini İngilizce yap), içerikleri de İngilizceye çevir ve bu sürümün paylaşım linkini gir. İngilizce bilmiyorsan bir çeviri aracından ya da birinden yardım alabilirsin; kişisel bilgilerini hangi araca yapıştırdığına dikkat et."
+    en: "The system recognises the Europass sections (Education and training, Work experience, Skills…) by their English headings. If your profile is in another language we cannot read your CV, so no recommendations are made rather than a misleading list. Fix: in Europass, create the English version of your profile (or set its language to English), translate the content too, and enter the sharing link of that version. If you don't know English, a translation tool or someone's help will do; be careful which tool you paste your personal information into."
+- id: cv_dili_uyari
+  baslik:
+    tr: "\"CV metnin İngilizce değil gibi görünüyor\" uyarısı ne demek?"
+    en: "What does \"Your CV text does not seem to be in English\" mean?"
+  sorular:
+    - "CV metnin İngilizce değil gibi görünüyor ne demek?"
+    - "Neden Türkçe ilanlar başta?"
+    - "Sonuçlar neden alakasız CV'm Türkçe"
+    - "Kendi dilimdeki ilanlar neden üstte?"
+    - "Sıralama daha az isabetli olabilir diyor"
+    - "Why are listings in my language at the top?"
+    - "What does the CV language warning mean?"
+    - "My CV is not in English, are the results reliable?"
+  cevap:
+    tr: "Profilinin başlıkları İngilizce ama içeriği başka bir dilde. İlanların çoğu İngilizce ve beceri eşleştirme İngilizce metinde en iyi çalıştığı için bu durumda sıralama daha az isabetli olabilir. Bu yüzden CV'nin dilinde yazılmış ilanlar (varsa) listenin başına alınır; o dilin konuşulduğu ülkede ilan varsa (ör. Türkçe → Türkiye) bunları da başa almak isteyip istemediğin sorulur, kararını sonra geri alabilirsin. En iyi sonuç için Europass profilinin İngilizce sürümünün linkiyle tekrar dene."
+    en: "Your profile's headings are in English but its content is in another language. Most listings are in English and skill matching works best on English text, so the ranking may be less accurate in this case. That is why listings written in your CV's language (if any) are moved to the top; if there are listings in a country where that language is spoken (e.g. Turkish → Türkiye), you are asked whether to move them to the top too, and you can undo it later. For the best results, try again with the link of the English version of your Europass profile."
+- id: bekleme_sorulari
+  baslik:
+    tr: "Analiz sürerken sorulan sorular neden var? Zorunlu mu?"
+    en: "Why are there questions while the analysis runs? Are they required?"
+  sorular:
+    - "Beklerken sorulan sorular zorunlu mu?"
+    - "Neden vatandaşlığımı soruyorsunuz?"
+    - "İngilizce seviyemi neden soruyorsunuz?"
+    - "Bu soruları cevaplamazsam ne olur?"
+    - "Vatandaşlık sorusu neden var?"
+    - "Are the questions while waiting required?"
+    - "Why do you ask about my citizenship?"
+    - "What if I don't answer these questions?"
+  cevap:
+    tr: "Hiçbiri zorunlu değil ve sıralamayı etkilemiyor. Analiz zaten birkaç dakika sürdüğü için o sırada soruluyor; cevaplar araştırmada katılımcıları gruplamak (ör. İngilizce seviyesine ya da ülkeye göre sonuçlar) ve Avrupa Dayanışma Programı başvuru koşullarına uyan katılımcıları ayırmak için kullanılır. Cevaplamazsan analiz ve sonuçlar aynen devam eder."
+    en: "None of them is required and they don't affect the ranking. They are asked during the analysis because it takes a few minutes anyway; the answers are used to group participants in the research (e.g. results by English level or country) and to tell which participants meet the European Solidarity Corps conditions. If you don't answer, the analysis and results continue exactly the same."
+- id: esc_uygunluk
+  baslik:
+    tr: "\"Başvuru koşullarını karşılamıyor olabilirsin\" notu ne demek?"
+    en: "What does \"You may not meet the conditions\" mean?"
+  sorular:
+    - "Başvuru koşullarını karşılamıyor olabilirsin ne demek?"
+    - "ESC'ye başvurabilir miyim?"
+    - "Avrupa Dayanışma Programına kimler katılabilir?"
+    - "ESC yaş sınırı kaç?"
+    - "Can I apply to the European Solidarity Corps?"
+    - "Who can join ESC volunteering?"
+    - "What does the eligibility note mean?"
+  cevap:
+    tr: "Avrupa Dayanışma Programı gönüllülüğü 18–30 yaş arası (insani yardımda 35'e kadar) ve bir AB ülkesinde, Türkiye'de, Kuzey Makedonya'da, İzlanda'da, Lihtenştayn'da ya da Norveç'te yasal olarak yaşayan kişilere açık. Verdiğin cevaplar bunlardan birine uymuyorsa sonuç sayfasında küçük bir not çıkar; liste yine gösterilir. Bazı ilanlar başka ülkelerden de katılımcı arar; başvurmadan önce ilanın koşullarına bak. Resmî bilgi: [Avrupa Dayanışma Programı SSS](https://youth.europa.eu/solidarity/faq_en)"
+    en: "European Solidarity Corps volunteering is open to people aged 18–30 (up to 35 for humanitarian aid) who legally live in an EU country, Türkiye, North Macedonia, Iceland, Liechtenstein or Norway. If your answers don't fit these, a small note appears on the results page; the list is still shown. Some listings also look for participants from other countries; check the listing's conditions before applying. Official information: [European Solidarity Corps FAQ](https://youth.europa.eu/solidarity/faq_en)"
+- id: tiklama_kaydi
+  baslik:
+    tr: "Sonuç sayfasında tıklamalarım kaydediliyor mu?"
+    en: "Are my clicks on the results page recorded?"
+  sorular:
+    - "Tıklamalarım kaydediliyor mu?"
+    - "Sayfada ne kadar kaldığımı görüyor musunuz?"
+    - "Yazdıklarım kaydediliyor mu?"
+    - "Tuş vuruşlarımı kaydediyor musunuz?"
+    - "Are my clicks recorded?"
+    - "Do you record how long I stay on the page?"
+    - "Do you record what I type?"
+  cevap:
+    tr: "Evet, araştırmanın arama süresi ve memnuniyet sorularını cevaplamak için: sonuç sayfasını açıp kapattığın zaman, sekmenin görünür olduğu süre, hangi ilanların ekranda göründüğü, hangi ilan linkini açtığın, ne kadar aşağı kaydırdığın ve 👍/👎 verirken o ilanın linkini açıp açmadığın kaydedilir. Klavyeden yazdıkların ve tuş vuruşların kaydedilmez; reklam ya da başka sitelerde izleme yoktur."
+    en: "Yes, to answer the research questions on search time and satisfaction: when you open and leave the results page, how long the tab is visible, which listings appear on screen, which listing links you open, how far you scroll, and whether you opened a listing's link before rating it with 👍/👎. What you type and your keystrokes are not recorded; there is no advertising or cross-site tracking."
+
+- id: ulke_filtresi
+  baslik:
+    tr: "Belirli bir ülkedeki ilanları nasıl görürüm?"
+    en: "How do I see listings in a specific country?"
+  sorular:
+    - "Sadece İspanya'daki ilanları görebilir miyim?"
+    - "Belirli bir ülkeye gitmek istiyorum"
+    - "Ülkeye göre filtreleme var mı?"
+    - "Sadece bir ülkedeki projeleri göster"
+    - "Yalnızca seçtiğim ülkedeki projeleri göster"
+    - "Gitmek istediğim ülkeyi nasıl seçerim?"
+    - "Can I see only listings in Germany?"
+    - "Can I filter by country?"
+    - "Show only projects in one country"
+    - "Show only projects in Spain"
+    - "I want to go to a specific country"
+  cevap:
+    tr: "Sonuç sayfasında \"Gitmek istediğin belirli bir ülke var mı?\" bölümünü aç, bir ya da birkaç ülke seç ve Filtrele'ye bas. Liste yalnızca o ülkelerdeki ilanları, sistemin sıralamasını koruyarak gösterir; her ilanın yanında genel listedeki sırası da yazar. Filtreyi istediğin an kaldırabilirsin. Ülke listesinde yalnızca şu an ilanı olan ülkeler görünür."
+    en: "On the results page, open \"Is there a specific country you want to go to?\", choose one or more countries and press Filter. The list then shows only the listings in those countries, keeping the system's order; each listing also shows its position in the full list. You can remove the filter at any time. Only countries that currently have listings appear in the list."
+
+# ============================================================== SOHBET
+- id: selam
+  baslik:
+    tr: "Merhaba"
+    en: "Hello"
+  sorular:
+    - "Merhaba"
+    - "Selam"
+    - "Hello"
+    - "Hi"
+  cevap:
+    tr: "Merhaba! Site, Europass, verilerin ya da analiz hakkında sorunu yazabilirsin. Örneğin: \"Europass linkimi nasıl alırım?\""
+    en: "Hello! Ask me about the site, Europass, your data or the analysis. For example: \"How do I get my Europass link?\""
+- id: tesekkur
+  baslik:
+    tr: "Teşekkürler"
+    en: "Thanks"
+  sorular:
+    - "Teşekkürler"
+    - "Teşekkür ederim"
+    - "Sağ ol"
+    - "Thanks"
+    - "Thank you"
+  cevap:
+    tr: "Rica ederim! Başka bir sorun olursa buradayım."
+    en: "You're welcome! I'm here if you have another question."

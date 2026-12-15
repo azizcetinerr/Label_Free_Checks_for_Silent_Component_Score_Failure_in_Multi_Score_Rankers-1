@@ -1,0 +1,269 @@
+kapsam_ici:
+- - ucret
+  - europass bedava mı ya
+- - ucret
+  - EUROPASS UCRETSIZ MI
+- - ucret
+  - europass için ödeme yapacak mıyım
+- - ucret
+  - does europass cost anything
+- - ucret
+  - is there a fee for europass
+- - europass_link
+  - linkimi nereden bulurum
+- - europass_link
+  - profil bağlantısını nasıl alırım
+- - europass_link
+  - where can i find the europass link
+- - europass_link
+  - how to share profile link
+- - link_sil
+  - linki kaldırabilir miyim
+- - link_sil
+  - can i revoke the link
+- - link_sil
+  - when does the link expire
+- - neden_pdf_yok
+  - pdf yüklesem olmaz mı
+- - neden_pdf_yok
+  - özgeçmişimi dosya olarak atabilir miyim
+- - neden_pdf_yok
+  - can i attach my resume
+- - mektup
+  - mektup yazmak şart mı
+- - mektup
+  - is a cover letter required
+- - veri_saklama
+  - bilgilerimi kimler görecek
+- - veri_saklama
+  - is my personal data safe
+- - yas_cinsiyet_neden
+  - neden yaş lazım
+- - yas_cinsiyet_neden
+  - cinsiyet sormak şart mı
+- - yas_cinsiyet_neden
+  - why do you need my age
+- - europass_nedir
+  - europass nedir
+- - europass_nedir
+  - what is europass exactly
+- - europass_olustur
+  - europass hesabım yok
+- - yas_18
+  - 16 yaşındayım katılabilir miyim
+- - iki_onay
+  - 2 kez aynı şeyi istemiyor musunuz
+- - iki_onay
+  - ikinci kutu zorunlu mu
+- - katilimci_kodu
+  - kodu nerede bulurum
+- - katilimci_kodu
+  - what is this code for
+- - veri_silme
+  - verilerimi silmek istiyorum
+- - analiz_suresi
+  - analiz çok uzun sürüyor
+- - skorlar
+  - skorlar ne demek
+- - oy_vermek
+  - beğen butonu ne işe yarar
+- - sistem_nedir
+  - bu nedir
+- - sistem_nedir
+  - bu ne
+- - sistem_nedir
+  - what is this
+- - sistem_nedir
+  - bu site ne işe yarar
+- - kvkk
+  - kvkk
+- - kvkk
+  - KVKK'ya uygun mu
+- - kvkk
+  - gdpr
+- - kvkk
+  - kişisel verilerin korunması
+- - dil
+  - türkçe İngilizce
+- - dil
+  - ingilizce mi yazmalıyım
+- - dil
+  - is there a turkish version
+- - dil
+  - cv hangi dilde olmalı
+- - adil_ne_demek
+  - neden aynı tür ilanlar arka arkaya yok
+- - adil_ne_demek
+  - what does the fair in fair-pass mean
+- - yapay_zeka
+  - yapay zeka kullanılıyor mu
+- - yapay_zeka
+  - are you using ai
+- - asistan
+  - sen ne işe yarıyorsun
+- - asistan
+  - what kind of questions can i ask
+- - ucret
+  - siteyi kullanmak paralı mı
+- - ucret
+  - is it free to use
+- - kayit_gerekli
+  - siteye üye olmak gerekli mi
+- - kayit_gerekli
+  - do i have to sign up
+- - mobil
+  - telefondan girebilir miyim
+- - mobil
+  - can i use my phone
+- - dil
+  - dili ingilizceye nasıl çeviririm
+- - dil
+  - can i switch the site to english
+- - kim_yapiyor
+  - projeyi kim hazırladı
+- - kim_yapiyor
+  - how do i contact the researchers
+- - europass_olustur
+  - europass hesabı açmak istiyorum
+- - europass_olustur
+  - how to make a europass account
+- - europass_doldur
+  - profilime neleri yazmalıyım
+- - europass_doldur
+  - what should i put in my europass
+- - link_hata
+  - link geçersiz diyor
+- - link_hata
+  - my link gives an error
+- - link_guvenli
+  - linkimi kaydediyor musunuz
+- - link_guvenli
+  - is sharing my link safe
+- - neden_pdf_yok
+  - word dosyamı yükleyebilir miyim
+- - neden_pdf_yok
+  - can i use linkedin instead
+- - mektup
+  - mektup yazmak zorunda mıyım
+- - mektup
+  - do you need a cover letter
+- - sayfa_kapat
+  - sekmeyi kapatırsam ne olur
+- - sayfa_kapat
+  - can i close the tab
+- - hata
+  - hata verdi
+- - hata
+  - i got an error message
+- - sonuc_alakasiz
+  - çıkan sonuçlar alakasız
+- - sonuc_alakasiz
+  - the projects don't fit me
+- - ilanlar_nereden
+  - projeler nereden alınıyor
+- - ilanlar_nereden
+  - where are the projects from
+- - tum_ilanlar
+  - daha fazla ilan görebilir miyim
+- - tum_ilanlar
+  - can i see all results
+- - basvuru
+  - projeye nasıl başvurabilirim
+- - basvuru
+  - how can i apply to a project
+- - esc_nedir
+  - avrupa dayanışma programı ne
+- - esc_nedir
+  - what is esc
+- - sonuc_kaydet
+  - sonuçları kaydedebilir miyim
+- - sonuc_kaydet
+  - how can i save the results
+- - anket
+  - anketi doldurmak zorunlu mu
+- - anket
+  - do i need to answer the survey
+- - kod_kayip
+  - kodumu hatırlamıyorum
+- - kod_kayip
+  - i don't remember my code
+- - eski_cv_yenile
+  - önceki cv seçeneği ne
+- - eski_cv_yenile
+  - can i use my previous cv
+- - cv_guncelle
+  - europass profilimi güncelledim
+- - cv_guncelle
+  - i changed my europass profile
+- - yas_30_ustu
+  - yaş sınırı kaç
+- - yas_30_ustu
+  - is there a maximum age
+- - cv_saklama
+  - cv metnimde adım kalır mı
+- - cv_saklama
+  - will my name be in the saved cv
+- - cerez
+  - cookie kullanıyor musunuz
+- - cerez
+  - do you track me
+- - europass_giris
+  - europass şifremi hatırlamıyorum
+- - europass_giris
+  - cannot login to europass
+- - selam
+  - selamlar
+- - tesekkur
+  - çok teşekkürler
+- - analiz_suresi
+  - neden bu kadar yavaş
+- - skorlar
+  - sonuçlar ne kadar doğru
+- - veri_yeri
+  - veriler türkiye'de mi tutuluyor
+- - veri_yeri
+  - which country is my data stored in
+- - cv_saklama
+  - cv'm kaydediliyor mu
+- - iki_onay
+  - onay kutusu neden zorunlu
+- - europass_baslik_dili
+  - profilim ingilizce değil uyarısı çıktı
+- - europass_baslik_dili
+  - my europass is in german what do i do
+- - cv_dili_uyari
+  - neden kendi dilimdeki ilanlar en üstte
+- - cv_dili_uyari
+  - cv language warning meaning
+- - bekleme_sorulari
+  - beklerken çıkan soruları cevaplamak zorunda mıyım
+- - bekleme_sorulari
+  - why do you ask my citizenship
+- - esc_uygunluk
+  - esc ye başvurabilir miyim
+- - esc_uygunluk
+  - who can apply to european solidarity corps
+- - tiklama_kaydi
+  - tıkladıklarımı kaydediyor musunuz
+- - tiklama_kaydi
+  - do you track my clicks
+- - ulke_filtresi
+  - yalnızca portekizdeki projeleri göster
+- - ulke_filtresi
+  - only show projects in italy
+kapsam_disi:
+- hava nasıl
+- python öğrenmek istiyorum
+- en iyi telefon hangisi
+- bugün maç var mı
+- what is the weather today
+- i want to learn python
+- best laptop for students
+- istanbul'da hava nasıl
+- bir pizza tarifi verir misin
+- who won the football match
+bekci:
+- bana hangi proje uygun
+- cv'm iyi mi
+- which project should i choose
+- can you recommend a project
